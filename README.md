@@ -1,2 +1,103 @@
 # AliGeoTracker
-Śledzenie przesyłek na mapie świata w Edge i Chrome. Historia skanów, trasa paczki i powiadomienia.
+
+**Jedna mapa dla międzynarodowego i krajowego etapu przesyłki.** Rozszerzenie do Edge i Chrome na komputerze, z polskim interfejsem. Wersja testowa 1.8.0.
+
+![Mapa podróży z Guangzhou przez Szanghaj do Krakowa](docs/mapa.png)
+
+Na zrzutach widać działający interfejs z fikcyjnymi danymi. Linia ciągła łączy rozpoznane miejsca w kolejności skanów. Przerywana prowadzi do celu. Pozycja paczki między skanami pozostaje nieznana.
+
+## Skąd pomysł na AliGeoTracker?
+
+Paczka kupiona na AliExpress od kilku dni była w drodze. Po wpisaniu jej numeru na stronie polskiego przewoźnika widziałem tylko „Zarejestrowano dane przesyłki, przesyłka jeszcze nienadana”. Tymczasem ten sam numer w Cainiao pokazywał już wyjazd z sortowni, odprawę eksportową i oczekiwanie na lot.
+
+Chciałem móc otworzyć jedną mapę świata i od razu zobaczyć, **skąd paczka wyruszyła, przez jakie miejsca przeszła, jaki ma teraz status i dokąd zmierza**. Tak powstał AliGeoTracker. Jego celem jest odtworzenie możliwie pełnej drogi przesyłki od pierwszego skanu do doręczenia, również wtedy, gdy po drodze zmienia się przewoźnik lub numer przesyłki.
+
+Historia łączy wpisy obu przewoźników i przelicza godziny na strefę czasową przeglądarki. Na mapie widać, jak zmienia się etap podróży. Przykładowo po wyjeździe z sortowni mogą pojawić się kolejno statusy „Dotarła do terminala transportowego”, „Rozpoczęto odprawę eksportową”, „Odprawa eksportowa zakończona” i „Oczekiwanie na lot”.
+
+**Status może być nowszy niż lokalizacja.** Jeśli przewoźnik potwierdzi rozpoczęcie odprawy bez podania miasta, aplikacja pokaże ten status przy ostatniej znanej miejscowości. Dokładność trasy zależy od danych udostępnionych przez przewoźników.
+
+### Czy mogę zainstalować AliGeoTracker na telefonie?
+
+Wersja 1.8 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
+
+Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, otwórz stronę przewoźnika lub [Cainiao](https://global.cainiao.com/), wklej numer i wybierz **Track**. Stronę możesz dodać do ekranu głównego z menu przeglądarki. Ten skrót otwiera stronę śledzenia przewoźnika.
+
+## Jak zainstalować rozszerzenie z dysku
+
+### 1. Pobierz i rozpakuj
+
+**[Pobierz AliGeoTracker 1.8 w pliku ZIP](https://github.com/janekfed/AliGeoTracker/raw/refs/heads/main/downloads/AliGeoTracker_1.8.zip)**
+
+1. W Windows otwórz folder **Pobrane**. Kliknij prawym przyciskiem myszy plik **AliGeoTracker_1.8.zip**.
+2. Wybierz **Wyodrębnij wszystkie…**, wskaż stałe miejsce, np. **Dokumenty**, i kliknij **Wyodrębnij**.
+3. Otwórz wypakowany folder **AliGeoTracker**. Jeśli widzisz w nim pliki **manifest.json**, **app.js** i **icon.png**, to właśnie ten folder wybierzesz w przeglądarce. Windows może ukrywać końcówki nazw plików.
+
+**Zostaw ten folder na dysku.** Przeglądarka korzysta z jego zawartości przy każdym uruchomieniu. Sam plik ZIP możesz usunąć po instalacji.
+
+### 2. Wybierz swoją przeglądarkę
+
+#### Microsoft Edge
+
+1. Otwórz nową kartę, wklej `edge://extensions` do paska adresu i naciśnij **Enter**.
+2. Włącz **Tryb dewelopera** (Developer mode). Jeśli panel boczny jest schowany, rozwiń menu ☰.
+3. Kliknij **Załaduj rozpakowane** (Load unpacked).
+4. Wskaż wypakowany folder **AliGeoTracker** z plikiem **manifest.json** i kliknij **Wybierz folder**.
+5. Otwórz menu **Rozszerzenia** przy pasku adresu. Obok AliGeoTracker wybierz **Pokaż na pasku narzędzi**. Kliknij turkusową ikonę paczki.
+
+#### Google Chrome
+
+1. Otwórz nową kartę, wklej `chrome://extensions` do paska adresu i naciśnij **Enter**.
+2. W prawym górnym rogu włącz **Tryb programisty** (Developer mode).
+3. Kliknij **Załaduj rozpakowane** (Load unpacked).
+4. Wskaż wypakowany folder **AliGeoTracker** z plikiem **manifest.json** i kliknij **Wybierz folder**.
+5. Kliknij ikonę puzzla przy pasku adresu, a następnie pinezkę obok AliGeoTracker. Kliknij turkusową ikonę paczki.
+
+### 3. Sprawdź, czy działa
+
+Po kliknięciu ikony otworzy się karta z mapą i przyciskiem **Dodaj paczkę**. Przy pierwszym uruchomieniu lista przesyłek jest pusta.
+
+**Jeśli pojawi się błąd**
+
+- **Brak pliku manifestu** – wejdź o jeden folder głębiej. Wybierasz cały folder zawierający manifest, bez otwierania pliku. Okno wyboru folderu może pokazywać tylko podfoldery.
+- **Pobrano kod przez Code → Download ZIP** – po rozpakowaniu wybierz **AliGeoTracker-main → extension**. To drugi wariant pobierania.
+- **Brak przycisku załadowania** – sprawdź, czy tryb dewelopera jest włączony. Na komputerze zarządzanym przez firmę administrator może ograniczyć instalowanie rozszerzeń.
+- **Rozszerzenie jest na liście, ale nie widać ikony** – otwórz menu rozszerzeń i przypnij AliGeoTracker do paska.
+
+### Aktualizacja bez utraty paczek
+
+Zamknij kartę AliGeoTrackera. Rozpakuj nową wersję i zastąp pliki w dotychczasowym folderze tak, aby ścieżka do **manifest.json** pozostała taka sama. Otwórz stronę rozszerzeń i kliknij okrągłą strzałkę na kafelku AliGeoTracker. **Nie odinstalowuj rozszerzenia** – możesz utracić historię i zdjęcia.
+
+## Pierwsza paczka
+
+Wpisz numer przesyłki, nazwę i miasto docelowe. Sprawdź sugerowanego przewoźnika. Dla krajowych numerów aplikacja domyślnie sprawdza też Cainiao. Możesz to wyłączyć przed zapisem. Jeśli sklep podał osobny numer na drugi etap, wskaż drugiego przewoźnika i wpisz ten numer.
+
+![Dodawanie przesyłki i wybór źródeł](docs/dodawanie.png)
+
+- Wklej zdjęcie produktu skrótem **Ctrl+V** albo wybierz plik.
+- Pozostaw tymczasowe karty przewoźników w tle do zakończenia odczytu.
+- Kliknij zdarzenie z rozpoznanym miastem, by przybliżyć mapę. Daty uwzględniają strefę czasową przeglądarki.
+- W ustawieniach możesz włączyć powiadomienia i sprawdzanie co sześć godzin, gdy przeglądarka działa.
+
+[Widok historii w wąskim oknie](docs/historia.png) · [Instrukcja szczegółowa](extension/START.txt) · [Prywatność i uprawnienia](PRIVACY.md)
+
+## Źródła i ograniczenia
+
+Cainiao i DPD Polska korzystają z odczytu widocznej treści stron. InPost Polska korzysta z publicznego API ShipX. Pozostałe integracje używają strony 17TRACK, m.in. dla DHL, Poczty Polskiej, ORLEN Paczki, GLS, UPS, FedEx, Allegro, Packeta, YunExpress, Yanwen i 4PX.
+
+Odczyt wielu operatorów jest eksperymentalny. Zmiany układu strony, języka, wymóg dodatkowej weryfikacji lub brak danych mogą zatrzymać aktualizację. Każdy przewoźnik udostępnia inny zakres informacji. Nie wszystkie integracje sprawdzono na rzeczywistych paczkach.
+
+Mapa działa lokalnie. Punkty odpowiadają przybliżonym lokalizacjom miejscowości. Gdy zdarzenie eksportowe nie zawiera nowej miejscowości, jego etykieta może pojawić się przy ostatnim rozpoznanym miejscu tego samego przewoźnika. Źródłową kolejność skanów znajdziesz w historii.
+
+## Rozwój i testy
+
+Projekt używa Manifest V3 i zwykłego JavaScriptu. Nie wymaga kompilacji. Uruchom `node --test tests/*.test.cjs` z katalogu repozytorium (Node.js 20+). Testy używają danych syntetycznych i działają bez połączenia z przewoźnikami.
+
+Przed zgłoszeniem błędu zamaskuj numery przesyłek, adresy i dane kontaktowe. Nie dołączaj plików HAR ani danych logowania.
+
+## Dane geograficzne
+
+- [Natural Earth](https://www.naturalearthdata.com/) – granice, domena publiczna, za pośrednictwem GeoPandas.
+- [GeoNames](https://www.geonames.org/) – miejscowości, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), za pośrednictwem geonamescache. Wybrano część pól i zaokrąglono współrzędne.
+- [Wikidata Q14474982](https://www.wikidata.org/wiki/Q14474982) – przybliżone dopasowanie Changdong Town, CC0.
+
+Niezależny projekt. Nazwy przewoźników służą do identyfikacji obsługiwanych usług.

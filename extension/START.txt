@@ -1,0 +1,32 @@
+AliGeoTracker 1.8 • Edge / Chrome na komputerze
+
+Aktualizacja z wcześniejszej wersji
+Zamknij kartę aplikacji. Zastąp pliki w folderze z dotychczasowym manifest.json. W edge://extensions lub chrome://extensions kliknij ikonę odświeżenia rozszerzenia i zaakceptuj dostęp do nowych źródeł, jeśli przeglądarka o niego poprosi. Nie usuwaj rozszerzenia. Ręcznie zapisane paczki pozostaną w profilu i zachowają Cainiao + DPD. Nie ma już paczki demonstracyjnej.
+
+Nowa instalacja
+Rozpakuj ZIP do stałego folderu. W edge://extensions lub chrome://extensions włącz Tryb dewelopera, wybierz Załaduj rozpakowane i wskaż folder AliGeoTracker z manifest.json. Uruchom przez ikonę rozszerzenia.
+
+Dodaj paczkę
+• Wprowadź numer i sprawdź sugestię. Format numeru bywa wspólny dla kilku przewoźników. W razie wątpliwości wybierz firmę ręcznie. Bez dopasowania numer trafi do automatycznego wykrywania 17TRACK.
+• Polski numer domyślnie jest też sprawdzany w Cainiao. Możesz to wyłączyć w formularzu albo wybrać drugie źródło ręcznie. Gdy numer zagraniczny jest inny, wybierz drugiego przewoźnika i wprowadź jego numer.
+• Wpisz nazwę i miasto docelowe. Jeśli znasz miasto nadania, wybierz je z podpowiedzi. W innym razie początek to najstarszy skan zawierający miejsce, a czasem tylko kraj. Nie musi to być adres sprzedawcy. Nierozpoznane miejsca pozostają w historii bez pinezki. Baza GeoNames obejmuje wybrane miasta. Dopasowanie może być niedokładne.
+• Zdjęcie wybierz z pliku lub wklej przez Ctrl+V. Kliknij Zapisz. Zostaw karty odczytu w tle do ok. 30 sekund. Przejęcie karty może przerwać odczyt. W razie problemu sprawdź link operatora. Wyłącz automatyczne tłumaczenie stron.
+• Pomarańczowy znacznik oznacza początek, turkusowy ostatnie rozpoznane miejsce, biały cel. Gdy miejsca się pokrywają, widoczna jest jedna etykieta. Linia ciągła łączy punkty w kolejności skanów, przerywana wskazuje kierunek do celu. Mapa nie pokazuje GPS ani faktycznego przebiegu drogi. Przybliżaj kółkiem, przeciągaj myszą. ⛶ przywraca widok.
+• Czasy zdarzeń i odświeżenia są w strefie przeglądarki. DPD Polska bez jawnego przesunięcia interpretujemy jako Europe/Warsaw. Po zmianie strefy wróć na kartę lub naciśnij F5.
+
+Dostęp i ograniczenia
+Cainiao i DPD Polska korzystają z global.cainiao.com i tracktrace.dpd.com.pl. InPost Polska korzysta z publicznego API api-shipx-pl.easypack24.net. Pozostałe źródła korzystają z widocznej historii t.17track.net. Numer trafia do wskazanych źródeł. Dla źródeł internetowych rozszerzenie otwiera tymczasowe karty i odczytuje widoczny tekst w bieżącym profilu. Adresy mogą pozostać w historii przeglądarki. Nazwy, zdjęcia i historia są przechowywane lokalnie. Brak konta lub klucza API.
+Odczyt jest eksperymentalny. Zmiana układu strony, brak danych, ograniczenia operatora, weryfikacja lub nietypowy format daty mogą uniemożliwić odczyt. Obsługa 17TRACK wymaga widocznej historii ze strefą przy zdarzeniach. Powtórzone zdarzenia są łączone w obrębie źródła. Nieudana próba nie kasuje historii. Automatyczne odświeżanie co 6 godzin i powiadomienia są opcjonalne, działają przy uruchomionej przeglądarce. Po doręczeniu usuń paczkę, aby zatrzymać odpytywanie.
+Mapa offline: Natural Earth via GeoPandas, public domain. Miasta: GeoNames via geonamescache, https://www.geonames.org/ CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ – wybrane pola i zaokrąglone współrzędne.
+
+Mapa – szerszy kadr po otwarciu oraz po kliknięciu ⛶. Changdong Town w skanie Cainiao to przypuszczalne dopasowanie do miejscowości w Jiangxi (Wikidata Q14474982, CC0). Żółte kropki na odcinku trasy wskazują niepotwierdzone dopasowanie. Zapisane skany zostaną przeliczone po otwarciu.
+
+Wersja 1.4 – przycisk ⌖ na mapie jednorazowo pobiera pozycję z przeglądarki. Rozszerzenie wymaga uprawnienia do lokalizacji. Współrzędne pozostają w pamięci karty do ukrycia pozycji lub zamknięcia. Rozszerzenie nie wysyła ich do przewoźników. W formularzu przycisk Użyj najbliższego miasta podpowiada miasto z lokalnej bazy. Sprawdź je przed zapisaniem. Bez szczegółowych ulic. W razie problemów sprawdź ustawienia lokalizacji Windows i Edge.
+
+1.5 – automatyczne sprawdzanie etapu międzynarodowego
+Po otwarciu aplikacja jednorazowo sprawdza istniejące paczki z jednym źródłem krajowym również w Cainiao. Dotyczy też automatycznego wykrywania 17TRACK. Przy zapisie i odświeżaniu używa tego samego numeru. Nie gwarantuje to, że Cainiao zna paczkę. Wybrany ręcznie drugi operator ma pierwszeństwo. 
+Paczki, miniatury, zdarzenia i wybrana paczka zostają w profilu po zamknięciu przeglądarki. Ostatni ręcznie ustawiony kadr jest odtwarzany, dopóki nie zmieni się trasa. Lokalizacja urządzenia nie jest utrwalana. Przycisk pełnego kadru resetuje powiększenie. Dane nie są synchronizowane między komputerami. Nie odinstalowuj rozszerzenia, nie zmieniaj ścieżki jego folderu ani profilu i nie czyść danych. Podczas wyłączenia komputera odczyty nie działają.
+
+1.7 – Przy oczekiwaniu na lot aplikacja pokazuje ostatnią miejscowość ze skanu tego samego przewoźnika. Historia zachowuje oryginalne przypisanie zdarzeń do miejsc.
+
+1.8 – Etykieta ostatniej miejscowości pokazuje kolejno wyjazd z sortowni, dotarcie do terminala, rozpoczęcie i zakończenie odprawy eksportowej oraz oczekiwanie na lot, jeśli takie zdarzenia pojawią się w historii. Nazwa miejscowości pochodzi z ostatniego skanu z lokalizacją.

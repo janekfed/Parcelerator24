@@ -1,0 +1,299 @@
+const $=id=>document.getElementById(id), db=chrome.storage.local
+const dict={'Leaving from departure country/region':'Oczekiwanie na lot','Export customs clearance complete':'Odprawa eksportowa zakończona','Export customs clearance started':'Rozpoczęto odprawę eksportową','Arrived at departure transport hub':'Dotarła do terminala transportowego','Departed from sorting center':'Wyjazd z sortowni','Processing at sorting center':'Przetwarzanie w sortowni','Received by logistics company':'Przekazano przewoźnikowi','Carrier update':'Aktualizacja przewoźnika','Departed from departure country/region':'Opuszczenie kraju nadania','Arrived at destination country/region':'Dotarła do kraju docelowego'}
+const fmt=t=>new Date(t).toLocaleString('pl-PL',{year:'numeric',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})
+const norm=s=>s.toLowerCase().trim().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+const lookup=new Map()
+for(const c of cities)for(const k of [norm(c[0]),norm(c[0]+', '+c[1])])lookup.set(k,lookup.has(k)?null:c)
+const find=s=>lookup.get(norm(s.replace(/ (District|Town)$/i,'')))
+// Candidate town centre, not the coordinates of a warehouse. Wikidata Q14474982
+const departureStages=new Set([
+ 'Wyjazd z sortowni',
+ 'Dotarła do terminala transportowego',
+ 'Rozpoczęto odprawę eksportową',
+ 'Odprawa eksportowa zakończona',
+ 'Oczekiwanie na lot'
+])
+function stageAt(r){
+ if(!r)return ''
+ // Only use a departure status for the latest named scan of the same leg.
+ const latest=p.rows[0]
+ if(latest?.i===r.i && p.rows.find(e=>locationOf(e))===r &&
+    departureStages.has(label(latest)))return label(latest)
+ return label(r)
+}
+function mapStage(city,first=false){
+ const events=p.rows.filter(r=>scanCity(r)===city)
+ if(first&&events.length&&label(events.at(-1))==='Przetwarzanie w sortowni')return 'Sortownia'
+ return stageAt(first?events.at(-1):events[0])||'Skan przesyłki'
+}
+const changdong=['Changdong Town','CN',116+6/3600,28+40/60+46/3600]
+function scanCity(r){
+ const name=locationOf(r)
+ if(r.i===0&&/^Changdong Town$/i.test(name))return changdong
+ return name&&find(name)
+}
+const locationOf=r=>r.place||r.s.match(/^\[([^\]]+)\]/)?.[1]||r.s.split(/, | - /).slice(0,-1).find(v=>find(v))||''
+const label=r=>{let s=r.s.replace(/^\[.*?\]\s*/,'');return dict[s]||s}
+let me,start,manual,zone
+let list={},n='',p,points=[],dest,loading=new Set()
+const cv=document.querySelector('canvas'),g=cv.getContext('2d')
+let w,h,x,y,z
+function fit(){
+ w=cv.clientWidth;h=cv.clientHeight
+ const path=[start,...points,dest].filter(Boolean)
+ const xs=path.map(c=>c[2]),ys=path.map(c=>c[3])
+ x=path.length?(Math.max(...xs)+Math.min(...xs))/2:12
+ y=path.length?(Math.max(...ys)+Math.min(...ys))/2:17
+ z=path.length?Math.max(.5,Math.min((w-130)/(Math.max(...xs)-Math.min(...xs)+8),(h-130)/(Math.max(...ys)-Math.min(...ys)+8)/1.3,17)):Math.min(w/375,h/220)
+ if(path.length)z/=1.18
+ draw()
+}
+function draw(){
+ const d=devicePixelRatio;cv.width=w*d;cv.height=h*d;g.scale(d,d)
+ let X=v=>w/2+(v-x)*z,Y=v=>h/2+(y-v)*z*1.3
+ g.fillStyle='#061322';g.fillRect(0,0,w,h);g.strokeStyle='#29465a';g.lineWidth=.7
+ for(const poly of land){g.beginPath();for(let [u,v] of poly)g.lineTo(X(u),Y(v));g.closePath();g.fillStyle='#122e40';g.fill();g.stroke()}
+ for(const c of cities){
+ let u=X(c[2]),v=Y(c[3]);if(u<0||v<0||u>w||v>h)continue
+ g.fillStyle=c[4]>400000?'#ffcd79ba':'#fbb76758';let r=Math.min(2.5,Math.sqrt(c[4])/750+.45);g.fillRect(u,v,r,r)
+ }
+ const xy=c=>[X(c[2]),Y(c[3])]
+ const path=[start,...points.slice().reverse()].filter(Boolean)
+ for(let i=1;i<path.length;i++){
+ const a=path[i-1],b=path[i]
+ if(a===b)continue
+ const estimate=a===changdong||b===changdong
+ g.beginPath();g.moveTo(...xy(a));g.lineTo(...xy(b));g.strokeStyle=estimate?'#ffc660':'#43efbb';g.lineWidth=2.4;g.setLineDash(estimate?[3,4]:[]);g.stroke();g.setLineDash([])
+ }
+ if(dest&&path.length){
+ const [a,b]=xy(points[0]||start),[u,v]=xy(dest)
+ g.beginPath();g.moveTo(a,b);g.quadraticCurveTo((a+u)/2,(b+v)/2-Math.min(h*.22,Math.abs(a-u)*.3),u,v);g.setLineDash([8,7]);g.lineWidth=2.6;g.strokeStyle='#43efbb';g.stroke();g.setLineDash([])
+ }
+ $('legend').hidden=!(dest&&path.length)
+ const occupied=[]
+ function pin(c,caption,col){
+ let [a,b]=xy(c);if(a<0||b<0||a>w||b>h)return;g.fillStyle=col;g.beginPath();g.arc(a,b,17,0,7);g.globalAlpha=.22;g.fill();g.globalAlpha=1;g.beginPath();g.arc(a,b,7,0,7);g.fill()
+ g.font='bold 16px Segoe UI, sans-serif';const tw=g.measureText(c[0]).width;g.font='12px Segoe UI, sans-serif';let l=Math.min(w-12,Math.max(tw,g.measureText(caption).width,144,0)+24,300);g.font='bold 16px Segoe UI, sans-serif'
+ const low=(c===start&&points[0]!==start)||c===changdong
+ const sets=[[a-l/2,b-81],[a-l/2,b+25],[a-l-25,b-28],[a+25,b-28]]
+ if(low)sets.reverse(),sets.unshift(sets.splice(2,1)[0])
+ const clamp=(v,max)=>Math.max(4,Math.min(max-4,v))
+ let [u,v]=sets.map(([i,j])=>[clamp(i,w-l),clamp(j,h-56)]).sort((a,b)=>score(a)-score(b))[0]
+ function score([i,j]){
+ return 10*occupied.filter(([x,y,z])=>i<x+z+5&&i+l+5>x&&j<y+61&&j+61>y).length+
+ [start,dest,points[0]].filter(Boolean).map(xy).filter(([x,y])=>x>i-12&&x<i+l+12&&y>j-12&&y<j+68).length
+ }
+ occupied.push([u,v,l])
+ g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(a,b);g.lineTo(Math.max(u,Math.min(a,u+l)),Math.max(v,Math.min(b,v+56)));g.stroke()
+ g.fillStyle='#071320f5';g.beginPath();g.roundRect(u,v,l,56,10);g.fill();g.fillStyle=col;g.fillText(c[0],u+12,v+23);g.font='12px Segoe UI, sans-serif';g.fillStyle='#c1d6e5';g.fillText(caption,u+12,v+42,l-24)
+ }
+ if(start&&start!==dest)pin(start,manual&&start!==points[0]?'Nadanie · wpisane':mapStage(start,start!==points[0]),'#ffc660')
+ if(dest)pin(dest,'Cel dostawy','#fff')
+ if(points.length&&points[0]!==start&&points[0]!==dest)pin(points[0],mapStage(points[0]),points[0]===changdong?'#ffc660':'#40efbd')
+ if(points.includes(changdong)&&start!==changdong&&points[0]!==changdong)pin(changdong,mapStage(changdong,true),'#ffc660')
+ if(me){
+  const [a,b]=xy(me)
+  const r=z*me[4]/111320
+  g.beginPath();g.ellipse(a,b,Math.max(12,r/Math.max(.01,Math.cos(me[3]*Math.PI/180))),Math.max(12,r*1.3),0,0,Math.PI*2);g.fillStyle='#459dff40';g.fill()
+  pin(me,'Dokładność ± '+Math.round(me[4])+' m','#58adff')
+ }
+
+}
+function signature(){return JSON.stringify([start?.[0],points[0]?.[0],dest?.[0]])}
+function remember(){
+ if(!n||me)return
+ try{localStorage.setItem('view:'+n,JSON.stringify({x,y,z,route:signature()}))}catch{}
+}
+function restore(){
+ fit()
+ if(!n||me)return
+ try{
+ const v=JSON.parse(localStorage.getItem('view:'+n))
+ if(v&&v.route===signature()&&[v.x,v.y,v.z].every(Number.isFinite)){x=v.x;y=v.y;z=v.z;draw()}
+ }catch{}
+}
+new ResizeObserver(restore).observe(cv)
+cv.onlostpointercapture=remember
+function zoom(f){z=Math.max(.6,Math.min(220,z*f));draw();remember()}
+$('plus').onclick=()=>zoom(1.5);$('minus').onclick=()=>zoom(1/1.5);$('fit').onclick=()=>{localStorage.removeItem('view:'+n);fit()}
+cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.18:.85)}
+cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId)
+cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){x-=e.movementX/z;y+=e.movementY/z/1.3;draw()}}
+function show(){
+ if(!Object.hasOwn(list,n))n=Object.keys(list)[0]||''
+ p=list[n]
+ $('details').hidden=!p;$('empty').hidden=!!p
+ if(!p){points=[];start=dest=null;fit();return}
+ zone=Intl.DateTimeFormat().resolvedOptions().timeZone
+ $('zone').textContent='Czas przeglądarki · '+zone
+ const pairs=links(n,p)
+ $('pick').replaceChildren(...Object.entries(list).map(([id,a])=>new Option(a.name+' · '+id,id)))
+ $('pick').value=n
+ $('photo').src=p.photo||'icon.png';$('name').textContent=p.name;$('num').textContent=n
+ $('status').textContent=p.rows.length?label(p.rows[0]):'Oczekiwanie na dane'
+ $('info').textContent='Cel · '+p.dest+(p.alias?'   |   Powiązany numer '+p.alias:'')
+ $('del').hidden=$('edit').hidden=!n
+ $('sync').disabled=loading.has(n);$('sync').textContent=loading.has(n)?'Pobieranie…':'↻ Odśwież'
+ $('saved').textContent='✓ Zapisano lokalnie w tej przeglądarce'
+ $('report').textContent=loading.has(n)?'Sprawdzam: '+pairs.map(([i])=>carriers[i][0]).join(' + '):!p.checked?'Brak zakończonego odczytu.':fmt(p.checked)+' · '+pairs.map(([id],j)=>carriers[id][0]+': '+(p.count?.[j]||(id===0&&autoCN(n,p)?'brak nowych danych':'brak odczytu'))).join(' · ')
+ $('sources').replaceChildren()
+ for(const [i,id] of pairs){
+ let a=document.createElement('a');a.textContent=carriers[i][0]+' ↗';a.href=i===2?'https://inpost.pl/sledzenie-przesylek?number='+id:address(id,i);a.target='_blank';$('sources').append(a,'　')}
+ $('events').replaceChildren();points=[];dest=find(p.dest)
+ if(!dest)$('info').textContent+=' · Nie rozpoznano miasta'
+ for(let r of p.rows){
+ let place=locationOf(r),c=scanCity(r);if(c)points.push(c)
+ let item=document.createElement('div'),b=document.createElement('b')
+ b.textContent=fmt(r.t)+' · '+carriers[r.i][0]
+ item.append(b,label(r)+(place?' · '+place:''));$('events').append(item)
+ if(c)item.onclick=()=>{x=c[2];y=c[3];z=42;draw()}
+ }
+ const named=p.rows.filter(r=>locationOf(r))
+ manual=!!p.origin
+ const from=p.origin||locationOf(named.at(-1)||{s:''})
+ start=manual?find(from):named.length?scanCity(named.at(-1)):null
+ const firstTitle=manual?'Nadanie':named.length?(label(named.at(-1))==='Przetwarzanie w sortowni'?'Sortownia':label(named.at(-1))):'Nadanie'
+ const firstLine=firstTitle+' – '+(from||(!p.country?'brak danych':''))+(p.country?(from?' · ':'')+(p.country==='Mainland China'?'Chiny':p.country):'')+(from&&!start?' (poza mapą)':'')
+ const lastTitle=stageAt(named[0])
+ const lastPlace=points[0]&&scanCity(named[0])===points[0]?points[0][0]:named.length?locationOf(named[0]):''
+ const lastLine=named.length&&(manual||locationOf(named[0])!==from||lastTitle!==firstTitle)?lastTitle+' – '+lastPlace+'\n':''
+ $('info').textContent=firstLine+'\n'+lastLine+$('info').textContent.replace('   |   Powiązany numer ','\nPowiązany numer · ')
+ restore()
+}
+window.addEventListener('focus',()=>{if(p&&zone!==Intl.DateTimeFormat().resolvedOptions().timeZone)show()})
+async function load(){let data=await db.get(null);list=data.list||{};n=n||data.selected||'';for(const k of ['alerts','auto'])$(k).checked=!!data[k];show()}
+$('pick').onchange=e=>{n=e.target.value;db.set({selected:n});show()}
+async function sync(id){
+ loading.add(id);show()
+ try{await chrome.runtime.sendMessage({n:id})}finally{loading.delete(id);await load()}
+}
+let draft,revision=0
+function preview(value,msg){
+ draft=value
+ $('preview').hidden=!value
+ $('preview').src=value||'icon.png'
+ $('hint').textContent=msg
+ $('save').disabled=false
+}
+async function picture(getImage){
+ const ticket=++revision
+ $('save').disabled=true
+ $('hint').textContent='Odczytuję zdjęcie…'
+ try{
+  const blob=await getImage()
+  if(!blob)throw Error()
+  const bmp=await createImageBitmap(blob)
+  const a=document.createElement('canvas')
+  a.width=a.height=200
+  const ctx=a.getContext('2d'),scale=200/Math.max(bmp.width,bmp.height)
+  ctx.fillStyle='white';ctx.fillRect(0,0,200,200)
+  const w=bmp.width*scale,h=bmp.height*scale
+  ctx.drawImage(bmp,(200-w)/2,(200-h)/2,w,h)
+  bmp.close()
+  if(ticket===revision)preview(a.toDataURL('image/jpeg',.9),'Zdjęcie gotowe. Kliknij Zapisz, aby zachować zmiany.')
+ }catch{
+  if(ticket===revision)preview(draft,'Nie udało się odczytać obrazu. Skopiuj obraz i użyj Ctrl+V lub wybierz plik.')
+ }
+}
+$('choose').onclick=()=>$('file').click()
+$('file').onchange=e=>{
+ const file=e.target.files[0]
+ if(file)picture(()=>file)
+ e.target.value=''
+}
+$('paste').onclick=()=>picture(async()=>{
+ const items=await navigator.clipboard.read()
+ for(const item of items){
+  const type=item.types.find(t=>['image/png','image/jpeg','image/webp'].includes(t))
+  if(type)return item.getType(type)
+ }
+})
+document.addEventListener('paste',e=>{
+ if(!$('form').open)return
+ const file=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'))
+ if(file){e.preventDefault();picture(()=>file)}
+})
+function openForm(mode){
+ $('distance').textContent=''
+ revision++
+ preview(mode===1?p.photo:null,'Możesz też wkleić obraz skrótem Ctrl+V.')
+ $('number').disabled=mode===1;$('number').value=mode===1?n:''
+ $('title').value=mode?p.name:'';$('dest').value=mode?p.dest:'';$('file').value='';$('origin').value=mode?p.origin||'':''
+ $('route').value=mode?p.route??'0':'auto'
+ $('other').value=mode?p.other??'1':''
+ $('localOnly').checked=!!(mode&&p.localOnly)
+ $('second').value=mode?p.second||'':''
+ suggest();$('form').showModal();$('form').scrollTop=0
+}
+$('add').onclick=()=>openForm(0);$('edit').onclick=()=>openForm(1);$('sync').onclick=()=>sync(n)
+$('origin').oninput=$('dest').oninput=e=>{let key=norm(e.target.value);$('towns').replaceChildren(...cities.filter(c=>norm(c[0]).startsWith(key)).slice(0,12).map(c=>new Option('',c[0]+', '+c[1])))}
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();let id=$('number').value.toUpperCase()
+ if(list[id]&&!$('number').disabled)return alert('Ta paczka już jest na liście.')
+ if($('save').disabled)return
+ const photo=draft
+ const route=$('route').value,other=$('other').value,second=other?$('second').value.toUpperCase():''
+ const model={route,other,second,localOnly:$('localOnly').checked}
+ const old=list[id]
+ const changed=old&&JSON.stringify(links(id,old))!==JSON.stringify(links(id,model))
+ const keep=old?.rows.filter(r=>links(id,model).some(([i,num])=>i===r.i&&links(id,old).some(([j,num2])=>j===i&&num===num2)))||[]
+ if(changed&&keep.length<old.rows.length&&!confirm('Usunąć skany odłączonego źródła? Pozostała historia zostanie zachowana.'))return
+ list[id]={rows:[],...(changed?{rows:keep}:old),...model,origin:$('origin').value.trim(),name:$('title').value.trim()||id,dest:$('dest').value.trim(),photo};n=id
+ try{await db.set({list,selected:n})}catch{await load();alert('Nie udało się zapisać paczki. Sprawdź wolne miejsce w profilu przeglądarki.');return}
+ $('form').close();sync(id)
+}
+$('del').onclick=async()=>{if(confirm('Usunąć paczkę i historię?')){localStorage.removeItem('view:'+n);delete list[n];n='';await db.set({list,selected:''});show()}}
+$('settings').onclick=()=>$('prefs').showModal()
+for(let k of ['alerts','auto'])$(k).onchange=e=>db.set({[k]:e.target.checked})
+document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+chrome.storage.onChanged.addListener(load)
+async function init(){
+ await load()
+ // One check for existing single-source records after upgrading.
+ const ids=Object.keys(list).filter(id=>autoCN(id,list[id])&&!list[id].cnAttempt)
+ if(ids.includes(n))ids.unshift(...ids.splice(ids.indexOf(n),1))
+ for(const id of ids)if(list[id]&&!list[id].cnAttempt)await sync(id)
+}
+init().catch(()=>alert('Nie udało się dokończyć odczytu. Otwórz ponownie rozszerzenie.'))
+
+$('first').onclick=()=>openForm(0)
+$('route').add(new Option('Rozpoznaj po numerze','auto'))
+$('other').add(new Option('Dobierz automatycznie',''))
+carriers.forEach(([name],i)=>{for(const key of ['route','other'])$(key).add(new Option(name,String(i)))})
+function suggest(){
+ const val=$('number').value.toUpperCase(),id=$('route').value==='auto'?detect(val):+$('route').value
+ $('second').hidden=!$('other').value
+ $('only').hidden=!!$('other').value||[0,12,13,14].includes(id)
+ const names=links(val,{localOnly:$('localOnly').checked,route:$('route').value,other:$('other').value,second:$('second').value}).map(([i])=>carriers[i][0]+(i>2&&i!==15?' przez 17TRACK':''))
+ $('guess').textContent=($('route').value==='auto'?'Sugestia · sprawdź przed zapisem. ':'')+names.join(' + ')
+}
+for(const k of ['number','route','other','second','localOnly'])$(k).oninput=suggest
+
+function locate(form){
+ const button=$(form?'near':'locate'),msg=$(form?'distance':'gps')
+ msg.hidden=false;msg.textContent='Ustalam pozycję…';button.disabled=true
+ function fail(e){
+  button.disabled=false
+  msg.textContent=e.code===1?'Brak zgody na lokalizację. Sprawdź Edge i ustawienia lokalizacji systemu.':'Brak pozycji. Sprawdź lokalizację w systemie i spróbuj ponownie.'
+  if(!form)setTimeout(()=>{if(!button.disabled)msg.hidden=true},6500)
+ }
+ if(!navigator.geolocation)return fail({})
+ const ticket=revision
+ navigator.geolocation.getCurrentPosition(({coords:c})=>{
+  button.disabled=false
+  if(form){
+   if(ticket!==revision||!$('form').open)return
+   const km=a=>{const d=Math.PI/180;return 12742*Math.asin(Math.min(1,Math.sqrt(Math.sin((a[3]-c.latitude)*d/2)**2+Math.cos(c.latitude*d)*Math.cos(a[3]*d)*Math.sin((a[2]-c.longitude)*d/2)**2)))}
+   let best=null,dist=Infinity
+   for(const a of cities){let k=km(a);if(k<dist){dist=k;best=a}}
+   $('dest').value=best[0]+', '+best[1]
+   msg.textContent='Sprawdź miasto przed zapisem. Odległość od centrum ok. '+dist.toFixed(1)+' km.'
+  }else{
+   me=['Twoja pozycja','',c.longitude,c.latitude,c.accuracy]
+   x=c.longitude;y=c.latitude;z=155;draw()
+   msg.textContent='Ukryj moją pozycję ×';msg.onclick=()=>{me=null;msg.hidden=true;fit()}
+  }
+ },fail,{enableHighAccuracy:true,maximumAge:0,timeout:14000})
+}
+$('locate').onclick=()=>locate(false)
+$('near').onclick=()=>locate(true)

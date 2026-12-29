@@ -1,0 +1,19 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AliGeoTracker</title><link rel="stylesheet" href="style.css">
+<header><img src="icon.png" width="43"><strong>AliGeoTracker</strong><button id="add">＋ Dodaj paczkę</button><button id="settings" title="Ustawienia">⚙</button></header>
+<main><aside><div id="empty"><img src="icon.png" width="72"><h2>Twoje przesyłki</h2><p>Dodaj numer, żeby zobaczyć trasę i historię paczki.</p><button id="first">＋ Dodaj paczkę</button></div><div id="details" hidden>
+<select id="pick" aria-label="Paczki"></select>
+<div id="card"><img id="photo" src="icon.png"><div><h2 id="name"></h2><code id="num"></code><p id="status"></p></div></div>
+<div id="info"></div>
+<div class="line"><button id="sync">↻ Odśwież</button><button id="edit">Edytuj</button><button id="del" title="Usuń paczkę">Usuń</button></div>
+<small id="saved" role="status"></small><p id="report"></p><div id="sources"></div>
+<h3>Historia przesyłki</h3><small id="zone"></small><section id="events"></section>
+</div></aside>
+<article><canvas></canvas><div id="controls"><button id="plus">+</button><button id="minus">−</button><button id="fit" title="Pokaż całą trasę">⛶</button><button id="locate" title="Moja lokalizacja" aria-label="Moja lokalizacja">⌖</button></div><div id="gps" role="status" hidden></div><div id="legend">┄┄ &nbsp; Trasa orientacyjna</div><small id="credit">Natural Earth · <a href="https://www.geonames.org/" target="_blank">GeoNames</a> CC BY 4.0</small></article></main>
+<dialog id="form"><form><h2>Dane paczki</h2><label>Numer przesyłki<input required pattern="[a-zA-Z0-9]{6,35}" id="number"></label><label>Nazwa<input id="title" maxlength="45" required></label><label>Przewoźnik<select id="route"></select></label><small id="guess"></small><label id="only"><input type="checkbox" id="localOnly"> Pomiń automatyczne sprawdzanie Cainiao</label>
+<label>Drugi przewoźnik (opcjonalnie)<select id="other"></select></label>
+<input id="second" pattern="[a-zA-Z0-9]{6,35}" placeholder="Drugi numer, jeśli jest inny" hidden>
+<label>Miasto nadania<input id="origin" placeholder="Opcjonalnie · np. Hangzhou" list="towns" maxlength="70"></label><label>Miasto docelowe<input id="dest" required list="towns"  maxlength="70"></label><button type="button" id="near">⌖ Użyj najbliższego miasta</button><small id="distance" role="status"></small><datalist id="towns"></datalist><div>Zdjęcie produktu</div>
+<div class="pics"><img id="preview" alt="Podgląd" hidden><input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp"><button type="button" id="choose">Wybierz plik</button><button type="button" id="paste">Wklej zdjęcie</button></div>
+<small id="hint" role="status"></small><p>Zapis lokalny w profilu przeglądarki. Numer trafi do źródeł wskazanych wyżej. Pozostaw tymczasowe karty w tle.</p><button id="save">Zapisz</button> <button type="button" class="close">Anuluj</button></form></dialog>
+<dialog id="prefs"><h2>Ustawienia</h2><label><input id="auto" type="checkbox"> Odświeżaj co 6 godzin</label><p>Gdy przeglądarka działa, dla każdej paczki mogą otworzyć się karty w tle. Odczytane dane pozostają w tym profilu.</p><label><input type="checkbox" id="alerts"> Powiadamiaj o nowszych skanach</label><p>Pinezki wskazują miejscowości. Dla Changdong Town przyjęto Nanchang w prowincji Jiangxi. Przewoźnik nie podał współrzędnych sortowni. Linia ciągła łączy rozpoznane miejsca, przerywana prowadzi do celu.</p><button class="close">Gotowe</button></dialog>
+<script src="carriers.js"></script><script src="geo.js"></script><script src="app.js"></script></html>

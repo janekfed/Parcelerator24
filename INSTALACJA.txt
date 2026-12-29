@@ -1,0 +1,51 @@
+Czy mogę zainstalować AliGeoTracker na telefonie?
+
+Wersja 1.8 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
+
+Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, otwórz stronę przewoźnika lub [Cainiao](https://global.cainiao.com/), wklej numer i wybierz Track. Stronę możesz dodać do ekranu głównego z menu przeglądarki. Ten skrót otwiera stronę śledzenia przewoźnika.
+
+Jak zainstalować rozszerzenie z dysku
+
+1. Pobierz i rozpakuj
+
+[Pobierz AliGeoTracker 1.8 w pliku ZIP](https://github.com/janekfed/AliGeoTracker/raw/refs/heads/main/downloads/AliGeoTracker_1.8.zip)
+
+1. W Windows otwórz folder Pobrane. Kliknij prawym przyciskiem myszy plik AliGeoTracker_1.8.zip.
+2. Wybierz Wyodrębnij wszystkie…, wskaż stałe miejsce, np. Dokumenty, i kliknij Wyodrębnij.
+3. Otwórz wypakowany folder AliGeoTracker. Jeśli widzisz w nim pliki manifest.json, app.js i icon.png, to właśnie ten folder wybierzesz w przeglądarce. Windows może ukrywać końcówki nazw plików.
+
+Zostaw ten folder na dysku. Przeglądarka korzysta z jego zawartości przy każdym uruchomieniu. Sam plik ZIP możesz usunąć po instalacji.
+
+2. Wybierz swoją przeglądarkę
+
+#Microsoft Edge
+
+1. Otwórz nową kartę, wklej edge://extensions do paska adresu i naciśnij Enter.
+2. Włącz Tryb dewelopera (Developer mode). Jeśli panel boczny jest schowany, rozwiń menu ☰.
+3. Kliknij Załaduj rozpakowane (Load unpacked).
+4. Wskaż wypakowany folder AliGeoTracker z plikiem manifest.json i kliknij Wybierz folder.
+5. Otwórz menu Rozszerzenia przy pasku adresu. Obok AliGeoTracker wybierz Pokaż na pasku narzędzi. Kliknij turkusową ikonę paczki.
+
+#Google Chrome
+
+1. Otwórz nową kartę, wklej chrome://extensions do paska adresu i naciśnij Enter.
+2. W prawym górnym rogu włącz Tryb programisty (Developer mode).
+3. Kliknij Załaduj rozpakowane (Load unpacked).
+4. Wskaż wypakowany folder AliGeoTracker z plikiem manifest.json i kliknij Wybierz folder.
+5. Kliknij ikonę puzzla przy pasku adresu, a następnie pinezkę obok AliGeoTracker. Kliknij turkusową ikonę paczki.
+
+3. Sprawdź, czy działa
+
+Po kliknięciu ikony otworzy się karta z mapą i przyciskiem Dodaj paczkę. Przy pierwszym uruchomieniu lista przesyłek jest pusta.
+
+Jeśli pojawi się błąd
+
+- Brak pliku manifestu – wejdź o jeden folder głębiej. Wybierasz cały folder zawierający manifest, bez otwierania pliku. Okno wyboru folderu może pokazywać tylko podfoldery.
+- Pobrano kod przez Code → Download ZIP – po rozpakowaniu wybierz AliGeoTracker-main → extension. To drugi wariant pobierania.
+- Brak przycisku załadowania – sprawdź, czy tryb dewelopera jest włączony. Na komputerze zarządzanym przez firmę administrator może ograniczyć instalowanie rozszerzeń.
+- Rozszerzenie jest na liście, ale nie widać ikony – otwórz menu rozszerzeń i przypnij AliGeoTracker do paska.
+
+Aktualizacja bez utraty paczek
+
+Zamknij kartę AliGeoTrackera. Rozpakuj nową wersję i zastąp pliki w dotychczasowym folderze tak, aby ścieżka do manifest.json pozostała taka sama. Otwórz stronę rozszerzeń i kliknij okrągłą strzałkę na kafelku AliGeoTracker. Nie odinstalowuj rozszerzenia – możesz utracić historię i zdjęcia.
+
