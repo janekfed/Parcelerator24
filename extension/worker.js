@@ -52,13 +52,14 @@ async function update(n){
  const {list={},alerts}=await db.get(['list','alerts']),p=list[n]
  if(!p||JSON.stringify(links(n,p))!==JSON.stringify(pairs))return
  if(autoCN(n,p))p.cnAttempt=Date.now()
- let last=p.rows[0]?.t||0
+ let last=p.rows.find(isStage)?.t||0
  let all=[...p.rows,...results.flatMap(r=>r.rows)]
  p.rows=[...new Map(all.map(r=>[[r.i,r.t,r.s].join('|'),r])).values()].sort((a,b)=>b.t-a.t)
  p.country=results.find(r=>r.country)?.country||p.country
  p.alias=results.find(r=>r.alias)?.alias||p.alias;p.count=results.map(r=>r.rows.length);p.checked=Date.now()
  await db.set({list})
- if(alerts&&last&&p.rows[0].t>last)chrome.notifications.create({type:'basic',iconUrl:'icon.png',title:p.name,message:label(p.rows[0])})
+ const latest=p.rows.find(isStage)
+ if(alerts&&last&&latest?.t>last)chrome.notifications.create({type:'basic',iconUrl:'icon.png',title:p.name,message:label(latest)})
  }finally{busy.delete(n)}
 }
 let queue=Promise.resolve()

@@ -7,7 +7,7 @@ const find=s=>lookup.get(norm(s.replace(/ (District|Town)$/i,'')))
 // Candidate town centre, not the coordinates of a warehouse. Wikidata Q14474982
 const departureStages=new Set([
  'Wyjazd z sortowni',
- 'Dotarła do terminala transportowego',
+ 'Dotarcie do terminala transportowego',
  'Rozpoczęto odprawę eksportową',
  'Odprawa eksportowa zakończona',
  'Oczekiwanie na lot',
@@ -16,14 +16,13 @@ const departureStages=new Set([
 function stageAt(r){
  if(!r)return ''
  // Only use a departure status for the latest named scan of the same leg.
- const latest=p.rows[0]
- if(latest?.i===r.i && p.rows.find(e=>locationOf(e))===r &&
+ const latest=p.rows.find(isStage)
+ if(latest?.i===r.i && p.rows.find(e=>isStage(e)&&locationOf(e))===r &&
     departureStages.has(label(latest)))return label(latest)
  return label(r)
 }
 function mapStage(city,first=false){
- const events=p.rows.filter(r=>scanCity(r)===city)
- if(first&&events.length&&label(events.at(-1))==='Przetwarzanie w sortowni')return 'Sortownia'
+ const events=p.rows.filter(r=>isStage(r)&&scanCity(r)===city)
  return stageAt(first?events.at(-1):events[0])||'Skan przesyłki'
 }
 const changdong=['Changdong Town','CN',116+6/3600,28+40/60+46/3600]
@@ -129,7 +128,7 @@ function show(){
  $('pick').replaceChildren(...Object.entries(list).map(([id,a])=>new Option(a.name+' · '+id,id)))
  $('pick').value=n
  $('photo').src=p.photo||'icon.png';$('name').textContent=p.name;$('num').textContent=n
- $('status').textContent=p.rows.length?label(p.rows[0]):'Oczekiwanie na dane'
+ $('status').textContent=p.rows.some(isStage)?label(p.rows.find(isStage)):'Oczekiwanie na dane'
  $('info').textContent='Cel · '+p.dest+(p.alias?'   |   Powiązany numer '+p.alias:'')
  $('del').hidden=$('edit').hidden=!n
  $('sync').disabled=loading.has(n);$('sync').textContent=loading.has(n)?'Pobieranie…':'↻ Odśwież'
@@ -141,17 +140,17 @@ function show(){
  $('events').replaceChildren();points=[];dest=find(p.dest)
  if(!dest)$('info').textContent+=' · Nie rozpoznano miasta'
  for(let r of p.rows){
- let place=locationOf(r),c=scanCity(r);if(c)points.push(c)
+ let place=locationOf(r),c=scanCity(r);if(c&&isStage(r))points.push(c)
  let item=document.createElement('div'),b=document.createElement('b')
  b.textContent=fmt(r.t)+' · '+carriers[r.i][0]
  item.append(b,label(r)+(place?' · '+place:''));$('events').append(item)
- if(c)item.onclick=()=>{x=c[2];y=c[3];z=42;draw()}
+ if(c&&isStage(r))item.onclick=()=>{x=c[2];y=c[3];z=42;draw()}
  }
- const named=p.rows.filter(r=>locationOf(r))
+ const named=p.rows.filter(r=>isStage(r)&&locationOf(r))
  manual=!!p.origin
  const from=p.origin||locationOf(named.at(-1)||{s:''})
  start=manual?find(from):named.length?scanCity(named.at(-1)):null
- const firstTitle=manual?'Nadanie':named.length?(label(named.at(-1))==='Przetwarzanie w sortowni'?'Sortownia':label(named.at(-1))):'Nadanie'
+ const firstTitle=manual?'Nadanie':named.length?label(named.at(-1)):'Nadanie'
  const firstLine=firstTitle+' – '+(from||(!p.country?'brak danych':''))+(p.country?(from?' · ':'')+(p.country==='Mainland China'?'Chiny':p.country):'')+(from&&!start?' (poza mapą)':'')
  const lastTitle=stageAt(named[0])
  const lastPlace=points[0]&&scanCity(named[0])===points[0]?points[0][0]:named.length?locationOf(named[0]):''

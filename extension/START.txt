@@ -1,4 +1,5 @@
-AliGeoTracker 1.9 • Edge / Chrome na komputerze
+AliGeoTracker 1.10 • Edge / Chrome na komputerze
+1.10 – Ujednolicono nazwy etapów. Aktualizacja przewoźnika pozostaje tylko w historii.
 1.9 – Mapa i panel pokazują opuszczenie kraju nadania przy ostatnim znanym punkcie. Powiadomienia korzystają z tłumaczeń historii.
 
 Aktualizacja z wcześniejszej wersji
