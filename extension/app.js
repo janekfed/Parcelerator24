@@ -245,7 +245,17 @@ $('del').onclick=async()=>{if(confirm('Usunąć paczkę i historię?')){localSto
 $('settings').onclick=()=>$('prefs').showModal()
 for(let k of ['alerts','auto'])$(k).onchange=e=>db.set({[k]:e.target.checked})
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
-chrome.storage.onChanged.addListener(load)
+chrome.storage.onChanged.addListener(async(changes,area)=>{
+ if(area!=='local')return
+ const id=changes.openParcel?.newValue?.id
+ if(id){
+  n=id
+  me=null
+  if($('prefs').open)$('prefs').close()
+ }
+ await load()
+ if(id)$('pick').closest('aside')?.scrollTo(0,0)
+})
 async function init(){
  await load()
  // One check for existing single-source records after upgrading.

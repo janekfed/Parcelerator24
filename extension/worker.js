@@ -1,6 +1,36 @@
 importScripts('carriers.js')
 const db=chrome.storage.local
-chrome.action.onClicked.addListener(()=>chrome.tabs.create({url:chrome.runtime.getURL('index.html')}))
+const dashboard=chrome.runtime.getURL('index.html')
+let pendingTab, opening=Promise.resolve()
+async function openDashboard(id){
+ const saved=await db.get('list')
+ if(id&&Object.hasOwn(saved.list||{},id)){
+  await db.set({selected:id,openParcel:{id,token:crypto.randomUUID()}})
+ }
+ const tabs=await chrome.tabs.query({url:dashboard}).catch(()=>[])
+ let tab=tabs.find(t=>t.active)||tabs[0]
+ if(!tab&&pendingTab){
+  const recent=await chrome.tabs.get(pendingTab).catch(()=>null)
+  if(recent&&(recent.url===dashboard||recent.pendingUrl===dashboard||(!recent.url&&recent.status==='loading')))tab=recent
+ }
+ if(!tab&&chrome.runtime.getContexts){
+  const [ctx]=await chrome.runtime.getContexts({contextTypes:['TAB'],documentUrls:[dashboard]})
+  if(ctx)tab=await chrome.tabs.get(ctx.tabId).catch(()=>null)
+ }
+ if(tab)tab=await chrome.tabs.update(tab.id,{active:true}).catch(()=>null)
+ if(!tab)tab=await chrome.tabs.create({url:dashboard,active:true})
+ pendingTab=tab.id
+ const win=await chrome.windows.get(tab.windowId)
+ await chrome.windows.update(tab.windowId,win.state==='minimized'?{state:'normal',focused:true}:{focused:true})
+}
+function openTracker(id){
+ opening=opening.then(()=>openDashboard(id)).catch(console.error)
+ return opening
+}
+chrome.action.onClicked.addListener(()=>openTracker())
+chrome.notifications.onClicked.addListener(key=>{
+ openTracker(key.startsWith('parcel:')?key.slice(7):'').then(()=>chrome.notifications.clear(key))
+})
 function extract(text,n,i){
  let lines=text.split('\n').map(s=>s.trim()).filter(Boolean), rows=[]
  if(!text.includes(n))return rows
@@ -59,7 +89,7 @@ async function update(n){
  p.alias=results.find(r=>r.alias)?.alias||p.alias;p.count=results.map(r=>r.rows.length);p.checked=Date.now()
  await db.set({list})
  const latest=p.rows.find(isStage)
- if(alerts&&last&&latest?.t>last)chrome.notifications.create({type:'basic',iconUrl:transportIcon(latest),title:p.name,message:label(latest)})
+ if(alerts&&last&&latest?.t>last)chrome.notifications.create('parcel:'+n,{type:'basic',iconUrl:transportIcon(latest),title:p.name,message:label(latest)})
  }finally{busy.delete(n)}
 }
 let queue=Promise.resolve()

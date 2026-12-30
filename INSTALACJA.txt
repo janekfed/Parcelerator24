@@ -1,6 +1,6 @@
 Czy mogę zainstalować AliGeoTracker na telefonie?
 
-Wersja 1.12 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
+Wersja 1.13 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
 
 Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, otwórz stronę przewoźnika lub [Cainiao](https://global.cainiao.com/), wklej numer i wybierz Track. Stronę możesz dodać do ekranu głównego z menu przeglądarki. Ten skrót otwiera stronę śledzenia przewoźnika.
 
@@ -8,9 +8,9 @@ Jak zainstalować rozszerzenie z dysku
 
 1. Pobierz i rozpakuj
 
-[Pobierz AliGeoTracker 1.12 w pliku ZIP](https://github.com/janekfed/AliGeoTracker/raw/refs/heads/main/downloads/AliGeoTracker_v1.12.zip)
+[Pobierz AliGeoTracker 1.13 w pliku ZIP](https://github.com/janekfed/AliGeoTracker/raw/refs/heads/main/downloads/AliGeoTracker_v1.13.zip)
 
-1. W Windows otwórz folder Pobrane. Kliknij prawym przyciskiem myszy plik AliGeoTracker_v1.12.zip.
+1. W Windows otwórz folder Pobrane. Kliknij prawym przyciskiem myszy plik AliGeoTracker_v1.13.zip.
 2. Wybierz Wyodrębnij wszystkie…, wskaż stałe miejsce, np. Dokumenty, i kliknij Wyodrębnij.
 3. Otwórz wypakowany folder AliGeoTracker. Jeśli widzisz w nim pliki manifest.json, app.js i icon.png, to właśnie ten folder wybierzesz w przeglądarce. Windows może ukrywać końcówki nazw plików.
 
