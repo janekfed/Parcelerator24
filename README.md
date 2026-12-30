@@ -1,6 +1,6 @@
 # AliGeoTracker
 
-**Jedna mapa dla międzynarodowego i krajowego etapu przesyłki.** Rozszerzenie do Edge i Chrome na komputerze, z polskim interfejsem. Wersja testowa 1.16.0.
+**Jedna mapa dla międzynarodowego i krajowego etapu przesyłki.** Rozszerzenie do Edge i Chrome na komputerze, z polskim interfejsem. Wersja testowa 1.17.0.
 
 ![Mapa podróży z Guangzhou przez Szanghaj do Krakowa](docs/mapa.png)
 
@@ -24,7 +24,7 @@ Powiadomienia korzystają z tych samych tłumaczeń co historia. Busik i samolot
 
 ### Czy mogę zainstalować AliGeoTracker na telefonie?
 
-Wersja 1.16 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
+Wersja 1.17 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
 
 Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, otwórz stronę przewoźnika lub [Cainiao](https://global.cainiao.com/), wklej numer i wybierz **Track**. Stronę możesz dodać do ekranu głównego z menu przeglądarki. Ten skrót otwiera stronę śledzenia przewoźnika.
 
@@ -32,9 +32,9 @@ Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, 
 
 ### 1. Pobierz i rozpakuj
 
-**[Pobierz AliGeoTracker 1.16 w pliku ZIP](https://github.com/janekfed/AliGeoTracker/raw/refs/heads/main/downloads/AliGeoTracker_v1.16.zip)**
+**[Pobierz AliGeoTracker 1.17 w pliku ZIP](https://github.com/janekfed/AliGeoTracker/raw/refs/heads/main/downloads/AliGeoTracker_v1.17.zip)**
 
-1. W Windows otwórz folder **Pobrane**. Kliknij prawym przyciskiem myszy plik **AliGeoTracker_v1.16.zip**.
+1. W Windows otwórz folder **Pobrane**. Kliknij prawym przyciskiem myszy plik **AliGeoTracker_v1.17.zip**.
 2. Wybierz **Wyodrębnij wszystkie…**, wskaż stałe miejsce, np. **Dokumenty**, i kliknij **Wyodrębnij**.
 3. Otwórz wypakowany folder **AliGeoTracker**. Jeśli widzisz w nim pliki **manifest.json**, **app.js** i **icon.png**, to właśnie ten folder wybierzesz w przeglądarce. Windows może ukrywać końcówki nazw plików.
 

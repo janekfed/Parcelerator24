@@ -1,4 +1,5 @@
-AliGeoTracker 1.16 • Edge / Chrome na komputerze
+AliGeoTracker 1.17 • Edge / Chrome na komputerze
+1.17 – Ustawienia zawierają uniwersalny opis mapy bez nazw konkretnych miejscowości.
 1.14 – Krótszy panel przesyłki, powiązany numer pod głównym i krótkie potwierdzenie zapisu.
 1.13 – Kliknięcie powiadomienia pokazuje przesyłkę z ostatnio zapisanymi danymi. Rozszerzenie przywraca istniejącą kartę lub otwiera nową.
 1.12 – Powiadomienia pokazują busik lub samolot zgodnie z etapem na mapie. Pozostałe etapy zachowują logo.
