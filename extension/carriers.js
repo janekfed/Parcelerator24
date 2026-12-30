@@ -13,7 +13,7 @@ function links(n,p){
  return a
 }
 function autoCN(n,p){
- if(!p.route||p.localOnly||p.other!=null&&p.other!=='')return false
+ if(!p.route||p.countryFilter||p.localOnly||p.other!=null&&p.other!=='')return false
  const id=p.route==='auto'?detect(n):Number(p.route)
  return id!==0&&![12,13,14].includes(id)
 }
@@ -31,14 +31,18 @@ function parse17(text,n,i){
  let m=lines[k].match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d(?::\d\d)?) \(UTC([+-]\d\d:\d\d)\)$/)
  if(!m)continue
  let t=Date.parse(m[1]+'T'+m[2]+m[3]),s=lines[k+1].split(', Carrier note:')[0]
- if(Number.isFinite(t)&&s)out.push({i,t,s})
+ if(Number.isFinite(t)&&s){
+  const split=s.match(/^([^,]{2,60}),\s+(.+)$/)
+  if(split&&/^(?:arrived|departed|processed|delivered|out for delivery|przyj|nadano|wydano|doręczono|przesyłka)/i.test(split[2]))out.push({i,t,s:split[2],place:split[1]})
+  else out.push({i,t,s})
+ }
  }
  return out
 }
 function parseIn(data,n){
  if(String(data.tracking_number)!==n)return []
  const words={delivered:'Doręczono',ready_to_pickup:'Gotowa do odbioru',out_for_delivery:'Wydana do doręczenia',adopted_at_source_branch:'Przyjęta w oddziale nadawczym',adopted_at_target_branch:'Przyjęta w oddziale docelowym',sent_from_source_branch:'Wysłana z oddziału',confirmed:'Przygotowana przez nadawcę',in_transit:'W drodze',taken_by_courier:'Odebrana przez kuriera',dispatched_by_sender:'Nadana przez nadawcę'}
- return (data.tracking_details||[]).filter(r=>r.status&&/(Z|[+-]\d\d:\d\d)$/.test(r.datetime)).map(r=>({i:2,t:Date.parse(r.datetime),s:words[r.status]||r.status,place:r.location?.city||(typeof r.location==='string'?r.location:r.agency)||''})).filter(r=>Number.isFinite(r.t))
+ return (data.tracking_details||[]).filter(r=>r.status&&/(Z|[+-]\d\d:\d\d)$/.test(r.datetime)).map(r=>({i:2,t:Date.parse(r.datetime),s:words[r.status]||r.status,place:r.location?.city||(typeof r.location==='string'?r.location:r.agency?.city||(typeof r.agency==='string'?r.agency:''))||''})).filter(r=>Number.isFinite(r.t))
 }
 
 const dict={'Leaving from departure country/region':'Oczekiwanie na lot','Export customs clearance complete':'Odprawa eksportowa zakończona','Export customs clearance started':'Rozpoczęto odprawę eksportową','Arrived at departure transport hub':'Dotarcie do terminala transportowego','Departed from sorting center':'Wyjazd z sortowni','Processing at sorting center':'Przetworzenie w sortowni','Received by logistics company':'Przekazano przewoźnikowi','Carrier update':'Aktualizacja przewoźnika','Departed from departure country/region':'Opuszczenie kraju nadania','Arrived at destination country/region':'Dotarła do kraju docelowego'}

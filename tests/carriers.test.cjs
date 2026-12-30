@@ -27,3 +27,4 @@ test('17TRACK odrzuca przykładową historię', () => {
   assert.equal(api.parse17(t,'TEST01',15).length,1)
   assert.equal(api.parse17('TestNumber00017\n'+t,'TEST01',15).length,0)
 })
+

@@ -91,7 +91,7 @@ async function update(n,automatic=false){
  }
  const pairs=links(n,before)
  const results=await Promise.all(pairs.map(pair=>source(pair).catch(()=>({rows:[]}))))
- const {list={},alerts}=await db.get(['list','alerts']),p=list[n]
+ const {list={},alerts=true}=await db.get(['list','alerts']),p=list[n]
  if(!p||JSON.stringify(links(n,p))!==JSON.stringify(pairs))return
  if(autoCN(n,p))p.cnAttempt=Date.now()
  const previous=p.rows.find(isStage)
@@ -115,16 +115,16 @@ chrome.alarms.onAlarm.addListener(async alarm=>{
  const saved=await db.get(null)
  for(const [n,p] of Object.entries(saved.list||{})){
   if(delivered(p)&&!saved['deliveryPending:'+n])continue
-  if(!(await db.get('alerts')).alerts)break
+  if((await db.get('alerts')).alerts===false)break
   await run(n,true)
  }
 })
 let scheduling=Promise.resolve()
 function schedule(){
  scheduling=scheduling.then(async()=>{
-  const {alerts,interval}=await db.get(['alerts','interval'])
+  const {alerts=true,interval}=await db.get(['alerts','interval'])
   if(!alerts)return chrome.alarms.clear('sync')
-  const periodInMinutes=[15,60,180,360].includes(interval)?interval:360
+  const periodInMinutes=[15,60,180,360].includes(interval)?interval:60
   const existing=await chrome.alarms.get('sync')
   if(existing?.periodInMinutes!==periodInMinutes)await chrome.alarms.create('sync',{periodInMinutes})
  }).catch(console.error)

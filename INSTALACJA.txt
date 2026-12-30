@@ -1,54 +1,41 @@
-Czy mogę zainstalować AliGeoTracker na telefonie?
+Parcelerator24™ 2.0 • Edge / Chrome na komputerze
+2.0 – Nowa nazwa AliGeoTracker. Dla trasy krajowej wybierz kraj w polu Trasa. Mapa dopasuje skalę do rozpoznanych miejsc.
+1.18 – Domyślnie włączone sprawdzanie co godzinę. Zapisane ustawienia mają pierwszeństwo.
+1.17 – Ustawienia zawierają uniwersalny opis mapy bez nazw konkretnych miejscowości.
+1.14 – Krótszy panel przesyłki, powiązany numer pod głównym i krótkie potwierdzenie zapisu.
+1.13 – Kliknięcie powiadomienia pokazuje przesyłkę z ostatnio zapisanymi danymi. Rozszerzenie przywraca istniejącą kartę lub otwiera nową.
+1.12 – Powiadomienia pokazują busik lub samolot zgodnie z etapem na mapie. Pozostałe etapy zachowują logo.
+1.11 – Miniatury pojazdów oznaczają etap przewozu. Pozycja samolotu jest ilustracją upływu czasu od wpisu o opuszczeniu kraju, a nie lokalizacją GPS. Po 12 godzinach zatrzymuje się na 75% trasy do kolejnego statusu.
+1.10 – Ujednolicono nazwy etapów. Aktualizacja przewoźnika pozostaje tylko w historii.
+1.9 – Mapa i panel pokazują opuszczenie kraju nadania przy ostatnim znanym punkcie. Powiadomienia korzystają z tłumaczeń historii.
 
-Wersja 1.17 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
+Aktualizacja z wcześniejszej wersji
+Zamknij kartę aplikacji. Zastąp pliki w folderze z dotychczasowym manifest.json. W edge://extensions lub chrome://extensions kliknij ikonę odświeżenia rozszerzenia i zaakceptuj dostęp do nowych źródeł, jeśli przeglądarka o niego poprosi. Nie usuwaj rozszerzenia. Ręcznie zapisane paczki pozostaną w profilu i zachowają Cainiao + DPD. Nie ma już paczki demonstracyjnej.
 
-Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, otwórz stronę przewoźnika lub [Cainiao](https://global.cainiao.com/), wklej numer i wybierz Track. Stronę możesz dodać do ekranu głównego z menu przeglądarki. Ten skrót otwiera stronę śledzenia przewoźnika.
+Nowa instalacja
+Rozpakuj ZIP do stałego folderu. W edge://extensions lub chrome://extensions włącz Tryb dewelopera, wybierz Załaduj rozpakowane i wskaż folder Parcelerator24 z manifest.json. Uruchom przez ikonę rozszerzenia.
 
-Jak zainstalować rozszerzenie z dysku
+Dodaj paczkę
+• Wprowadź numer i sprawdź sugestię. Format numeru bywa wspólny dla kilku przewoźników. W razie wątpliwości wybierz firmę ręcznie. Bez dopasowania numer trafi do automatycznego wykrywania 17TRACK.
+• Na trasie międzynarodowej lub nieznanej polski numer domyślnie jest też sprawdzany w Cainiao. Możesz to wyłączyć w formularzu albo wybrać drugie źródło ręcznie. Gdy numer zagraniczny jest inny, wybierz drugiego przewoźnika i wprowadź jego numer.
+• Wpisz nazwę i miasto docelowe. Jeśli znasz miasto nadania, wybierz je z podpowiedzi. W innym razie początek to najstarszy skan zawierający miejsce, a czasem tylko kraj. Nie musi to być adres sprzedawcy. Nierozpoznane miejsca pozostają w historii bez pinezki. Baza GeoNames obejmuje wybrane miasta. Dopasowanie może być niedokładne.
+• Zdjęcie wybierz z pliku lub wklej przez Ctrl+V. Kliknij Zapisz. Zostaw karty odczytu w tle do ok. 30 sekund. Przejęcie karty może przerwać odczyt. W razie problemu sprawdź link operatora. Wyłącz automatyczne tłumaczenie stron.
+• Pomarańczowy znacznik oznacza początek, turkusowy ostatnie rozpoznane miejsce, biały cel. Gdy miejsca się pokrywają, widoczna jest jedna etykieta. Linia ciągła łączy punkty w kolejności skanów, przerywana wskazuje kierunek do celu. Mapa nie pokazuje GPS ani faktycznego przebiegu drogi. Przybliżaj kółkiem, przeciągaj myszą. ⛶ przywraca widok.
+• Czasy zdarzeń i odświeżenia są w strefie przeglądarki. DPD Polska bez jawnego przesunięcia interpretujemy jako Europe/Warsaw. Po zmianie strefy wróć na kartę lub naciśnij F5.
 
-1. Pobierz i rozpakuj
+Dostęp i ograniczenia
+Cainiao i DPD Polska korzystają z global.cainiao.com i tracktrace.dpd.com.pl. InPost Polska korzysta z publicznego API api-shipx-pl.easypack24.net. Pozostałe źródła korzystają z widocznej historii t.17track.net. Numer trafia do wskazanych źródeł. Dla źródeł internetowych rozszerzenie otwiera tymczasowe karty i odczytuje widoczny tekst w bieżącym profilu. Adresy mogą pozostać w historii przeglądarki. Nazwy, zdjęcia i historia są przechowywane lokalnie. Brak konta lub klucza API.
+Odczyt jest eksperymentalny. Zmiana układu strony, brak danych, ograniczenia operatora, weryfikacja lub nietypowy format daty mogą uniemożliwić odczyt. Obsługa 17TRACK wymaga widocznej historii ze strefą przy zdarzeniach. Powtórzone zdarzenia są łączone w obrębie źródła. Nieudana próba nie kasuje historii. Domyślnie sprawdzamy przesyłki co godzinę. W ustawieniach możesz wybrać 15 minut, godzinę, 3 lub 6 godzin albo odznaczyć „Powiadamiaj o zmianie statusu przesyłki”. Zapisany wybór zostaje zachowany po aktualizacji. Przeglądarka musi działać. Po rozpoznaniu doręczenia sprawdzanie tej paczki kończy się automatycznie. Historia i ręczne odświeżanie pozostają dostępne.
+Mapa offline: Natural Earth via GeoPandas, public domain. Miasta: GeoNames via geonamescache, https://www.geonames.org/ CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ – wybrane pola i zaokrąglone współrzędne.
 
-[Pobierz AliGeoTracker 1.17 w pliku ZIP](https://github.com/janekfed/AliGeoTracker/raw/refs/heads/main/downloads/AliGeoTracker_v1.17.zip)
+Mapa – szerszy kadr po otwarciu oraz po kliknięciu ⛶. Changdong Town w skanie Cainiao to przypuszczalne dopasowanie do miejscowości w Jiangxi (Wikidata Q14474982, CC0). Żółte kropki na odcinku trasy wskazują niepotwierdzone dopasowanie. Zapisane skany zostaną przeliczone po otwarciu.
 
-1. W Windows otwórz folder Pobrane. Kliknij prawym przyciskiem myszy plik AliGeoTracker_v1.17.zip.
-2. Wybierz Wyodrębnij wszystkie…, wskaż stałe miejsce, np. Dokumenty, i kliknij Wyodrębnij.
-3. Otwórz wypakowany folder AliGeoTracker. Jeśli widzisz w nim pliki manifest.json, app.js i icon.png, to właśnie ten folder wybierzesz w przeglądarce. Windows może ukrywać końcówki nazw plików.
+Wersja 1.4 – przycisk ⌖ na mapie jednorazowo pobiera pozycję z przeglądarki. Rozszerzenie wymaga uprawnienia do lokalizacji. Współrzędne pozostają w pamięci karty do ukrycia pozycji lub zamknięcia. Rozszerzenie nie wysyła ich do przewoźników. W formularzu przycisk Użyj najbliższego miasta podpowiada miasto z lokalnej bazy. Sprawdź je przed zapisaniem. Bez szczegółowych ulic. W razie problemów sprawdź ustawienia lokalizacji Windows i Edge.
 
-Zostaw ten folder na dysku. Przeglądarka korzysta z jego zawartości przy każdym uruchomieniu. Sam plik ZIP możesz usunąć po instalacji.
+1.5 – automatyczne sprawdzanie etapu międzynarodowego
+Po otwarciu aplikacja jednorazowo sprawdza istniejące paczki z jednym źródłem krajowym również w Cainiao. Dotyczy też automatycznego wykrywania 17TRACK. Przy zapisie i odświeżaniu używa tego samego numeru. Nie gwarantuje to, że Cainiao zna paczkę. Wybrany ręcznie drugi operator ma pierwszeństwo. 
+Paczki, miniatury, zdarzenia i wybrana paczka zostają w profilu po zamknięciu przeglądarki. Ostatni ręcznie ustawiony kadr jest odtwarzany, dopóki nie zmieni się trasa. Lokalizacja urządzenia nie jest utrwalana. Przycisk pełnego kadru resetuje powiększenie. Dane nie są synchronizowane między komputerami. Nie odinstalowuj rozszerzenia, nie zmieniaj ścieżki jego folderu ani profilu i nie czyść danych. Podczas wyłączenia komputera odczyty nie działają.
 
-2. Wybierz swoją przeglądarkę
+1.7 – Przy oczekiwaniu na lot aplikacja pokazuje ostatnią miejscowość ze skanu tego samego przewoźnika. Historia zachowuje oryginalne przypisanie zdarzeń do miejsc.
 
-#Microsoft Edge
-
-1. Otwórz nową kartę, wklej edge://extensions do paska adresu i naciśnij Enter.
-2. Włącz Tryb dewelopera (Developer mode). Jeśli panel boczny jest schowany, rozwiń menu ☰.
-3. Kliknij Załaduj rozpakowane (Load unpacked).
-4. Wskaż wypakowany folder AliGeoTracker z plikiem manifest.json i kliknij Wybierz folder.
-5. Otwórz menu Rozszerzenia przy pasku adresu. Obok AliGeoTracker wybierz Pokaż na pasku narzędzi. Kliknij turkusową ikonę paczki.
-
-#Google Chrome
-
-1. Otwórz nową kartę, wklej chrome://extensions do paska adresu i naciśnij Enter.
-2. W prawym górnym rogu włącz Tryb programisty (Developer mode).
-3. Kliknij Załaduj rozpakowane (Load unpacked).
-4. Wskaż wypakowany folder AliGeoTracker z plikiem manifest.json i kliknij Wybierz folder.
-5. Kliknij ikonę puzzla przy pasku adresu, a następnie pinezkę obok AliGeoTracker. Kliknij turkusową ikonę paczki.
-
-3. Sprawdź, czy działa
-
-Po kliknięciu ikony otworzy się karta z mapą i przyciskiem Dodaj paczkę. Przy pierwszym uruchomieniu lista przesyłek jest pusta.
-
-Jeśli pojawi się błąd
-
-- Brak pliku manifestu – wejdź o jeden folder głębiej. Wybierasz cały folder zawierający manifest, bez otwierania pliku. Okno wyboru folderu może pokazywać tylko podfoldery.
-- Pobrano kod przez Code → Download ZIP – po rozpakowaniu wybierz AliGeoTracker-main → extension. To drugi wariant pobierania.
-- Brak przycisku załadowania – sprawdź, czy tryb dewelopera jest włączony. Na komputerze zarządzanym przez firmę administrator może ograniczyć instalowanie rozszerzeń.
-- Rozszerzenie jest na liście, ale nie widać ikony – otwórz menu rozszerzeń i przypnij AliGeoTracker do paska.
-
-Aktualizacja bez utraty paczek
-
-Zamknij kartę AliGeoTrackera. Rozpakuj nową wersję i zastąp pliki w dotychczasowym folderze tak, aby ścieżka do manifest.json pozostała taka sama. Otwórz stronę rozszerzeń i kliknij okrągłą strzałkę na kafelku AliGeoTracker. Nie odinstalowuj rozszerzenia – możesz utracić historię i zdjęcia.
-
-
-
-W ustawieniach zaznacz Powiadamiaj o zmianie statusu przesyłki. Wybierz odstęp między sprawdzeniami – 15 minut, godzinę, 3 lub 6 godzin. Odznaczenie pola wyłącza sprawdzanie w tle i powiadomienia. Przycisk „Odśwież” pozostaje dostępny. Po aktualizacji sprawdzanie w tle jest włączone, jeśli wcześniej były włączone powiadomienia. Po rozpoznaniu doręczenia rozszerzenie przestaje automatycznie sprawdzać tę paczkę. Przesyłki gotowe do odbioru nadal są monitorowane.
+1.8 – Etykieta ostatniej miejscowości pokazuje kolejno wyjazd z sortowni, dotarcie do terminala, rozpoczęcie i zakończenie odprawy eksportowej oraz oczekiwanie na lot, jeśli takie zdarzenia pojawią się w historii. Nazwa miejscowości pochodzi z ostatniego skanu z lokalizacją.

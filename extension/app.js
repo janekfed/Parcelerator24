@@ -3,7 +3,16 @@ const fmt=t=>new Date(t).toLocaleString('pl-PL',{year:'numeric',day:'2-digit',mo
 const norm=s=>s.toLowerCase().trim().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const lookup=new Map()
 for(const c of cities)for(const k of [norm(c[0]),norm(c[0]+', '+c[1])])lookup.set(k,lookup.has(k)?null:c)
-const find=s=>lookup.get(norm(s.replace(/ (District|Town)$/i,'')))
+const localNames={warszawa:'Warsaw',warsaw:'Warsaw',krakow:'Kraków',lodz:'Łódź',poznan:'Poznań',wroclaw:'Wrocław',gdansk:'Gdańsk',szczecin:'Szczecin',bydgoszcz:'Bydgoszcz',lublin:'Lublin',katowice:'Katowice'}
+function find(s,country=p?.countryFilter||''){
+ if(typeof s!=='string')return
+ let name=s.trim().replace(/ (District|Town)$/i,'').replace(/^\d{2}-\d{3}\s+/,'')
+ const parts=name.match(/^(.+),\s*([a-z]{2})$/i)
+ if(parts){if(country&&parts[2].toUpperCase()!==country)return;country=parts[2].toUpperCase();name=parts[1]}
+ if(!country||country==='PL')name=localNames[norm(name)]||name
+ return lookup.get(norm(name+(country?', '+country:'')))
+}
+const cityTitle=c=>c[1]==='PL'&&c[0]==='Warsaw'?'Warszawa':c[0]
 // Candidate town centre, not the coordinates of a warehouse. Wikidata Q14474982
 const departureStages=new Set([
  'Wyjazd z sortowni',
@@ -29,9 +38,9 @@ const changdong=['Changdong Town','CN',116+6/3600,28+40/60+46/3600]
 function scanCity(r){
  const name=locationOf(r)
  if(r.i===0&&/^Changdong Town$/i.test(name))return changdong
- return name&&find(name)
+ return name&&(find(name)||name.split(/, | - | \(/).map(v=>find(v)).find(Boolean))
 }
-const locationOf=r=>r.place||r.s.match(/^\[([^\]]+)\]/)?.[1]||r.s.split(/, | - /).slice(0,-1).find(v=>find(v))||''
+const locationOf=r=>r.place||r.s.match(/^\[([^\]]+)\]/)?.[1]||r.s.split(/, | - | · /).find(v=>find(v))||''
 let me,start,manual,zone
 let list={},n='',p,points=[],dest,loading=new Set()
 const cv=document.querySelector('canvas'),g=cv.getContext('2d')
@@ -42,8 +51,10 @@ function fit(){
  const xs=path.map(c=>c[2]),ys=path.map(c=>c[3])
  x=path.length?(Math.max(...xs)+Math.min(...xs))/2:12
  y=path.length?(Math.max(...ys)+Math.min(...ys))/2:17
- z=path.length?Math.max(.5,Math.min((w-130)/(Math.max(...xs)-Math.min(...xs)+8),(h-130)/(Math.max(...ys)-Math.min(...ys)+8)/1.3,17)):Math.min(w/375,h/220)
- if(path.length)z/=1.18
+ const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys)
+ const regional=path.length&&dx<15&&dy<12
+ const max=regional?(dx+dy===0?115:1800):24
+ z=path.length?Math.max(.5,Math.min((w-130)/(dx+(regional?.035:6)),(h-160)/(dy+(regional?.035:6))/1.3,max)/1.18):Math.min(w/375,h/220)
  draw()
 }
 function draw(){
@@ -51,8 +62,22 @@ function draw(){
  let X=v=>w/2+(v-x)*z,Y=v=>h/2+(y-v)*z*1.3
  g.fillStyle='#061322';g.fillRect(0,0,w,h);g.strokeStyle='#29465a';g.lineWidth=.7
  for(const poly of land){g.beginPath();for(let [u,v] of poly)g.lineTo(X(u),Y(v));g.closePath();g.fillStyle='#122e40';g.fill();g.stroke()}
+ if(z>22){
+  mapLayers.forEach((lines,i)=>{
+   g.lineWidth=i?1.5:1;g.strokeStyle=i?'#287192':'#30536b';g.beginPath()
+   for(const [left,right,bottom,top,pts] of lines){
+    if(X(right)<0||X(left)>w||Y(top)>h||Y(bottom)<0)continue
+    pts.forEach(([a,b],k)=>k?g.lineTo(X(a),Y(b)):g.moveTo(X(a),Y(b)))
+   }
+   g.stroke()
+  })
+ }
+ const labels=[]
  for(const c of cities){
  let u=X(c[2]),v=Y(c[3]);if(u<0||v<0||u>w||v>h)continue
+ if(z>22&&labels.length<90&&c[4]>Math.max(800,2700000/z)&&u>50&&u<w-80&&v>30&&v<h-60&&![start,...points,dest].includes(c)&&!labels.some(([a,b])=>Math.abs(a-u)<105&&Math.abs(b-v)<33)){
+  labels.push([u,v]);g.font='12px Segoe UI,sans-serif';g.fillStyle='#91b6cb';g.fillText(cityTitle(c),u+6,v+4,98)
+ }
  g.fillStyle=c[4]>400000?'#ffcd79ba':'#fbb76758';let r=Math.min(2.5,Math.sqrt(c[4])/750+.45);g.fillRect(u,v,r,r)
  }
  const xy=c=>[X(c[2]),Y(c[3])]
@@ -71,7 +96,7 @@ function draw(){
  const occupied=[]
  function pin(c,caption,col){
  let [a,b]=xy(c);if(a<0||b<0||a>w||b>h)return;g.fillStyle=col;g.beginPath();g.arc(a,b,17,0,7);g.globalAlpha=.22;g.fill();g.globalAlpha=1;g.beginPath();g.arc(a,b,7,0,7);g.fill()
- g.font='bold 16px Segoe UI, sans-serif';const tw=g.measureText(c[0]).width;g.font='12px Segoe UI, sans-serif';let l=Math.min(w-12,Math.max(tw,g.measureText(caption).width,144,0)+24,300);g.font='bold 16px Segoe UI, sans-serif'
+ g.font='bold 16px Segoe UI, sans-serif';const tw=g.measureText(cityTitle(c)).width;g.font='12px Segoe UI, sans-serif';let l=Math.min(w-12,Math.max(tw,g.measureText(caption).width,144,0)+24,300);g.font='bold 16px Segoe UI, sans-serif'
  const low=(c===start&&points[0]!==start)||c===changdong
  const sets=[[a-l/2,b-81],[a-l/2,b+25],[a-l-25,b-28],[a+25,b-28]]
  if(low)sets.reverse(),sets.unshift(sets.splice(2,1)[0])
@@ -83,12 +108,18 @@ function draw(){
  }
  occupied.push([u,v,l])
  g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(a,b);g.lineTo(Math.max(u,Math.min(a,u+l)),Math.max(v,Math.min(b,v+56)));g.stroke()
- g.fillStyle='#071320f5';g.beginPath();g.roundRect(u,v,l,56,10);g.fill();g.fillStyle=col;g.fillText(c[0],u+12,v+23);g.font='12px Segoe UI, sans-serif';g.fillStyle='#c1d6e5';g.fillText(caption,u+12,v+42,l-24)
+ g.fillStyle='#071320f5';g.beginPath();g.roundRect(u,v,l,56,10);g.fill();g.fillStyle=col;g.fillText(cityTitle(c),u+12,v+23);g.font='12px Segoe UI, sans-serif';g.fillStyle='#c1d6e5';g.fillText(caption,u+12,v+42,l-24)
  }
  if(start&&start!==dest)pin(start,manual&&start!==points[0]?'Nadanie · wpisane':mapStage(start,start!==points[0]),'#ffc660')
- if(dest)pin(dest,'Cel dostawy','#fff')
+ if(dest)pin(dest,delivered(p)?'Doręczono':'Cel dostawy','#fff')
  if(points.length&&points[0]!==start&&points[0]!==dest)pin(points[0],mapStage(points[0]),points[0]===changdong?'#ffc660':'#40efbd')
  if(points.includes(changdong)&&start!==changdong&&points[0]!==changdong)pin(changdong,mapStage(changdong,true),'#ffc660')
+ for(const c of new Set(points)){
+  if([start,dest,points[0],changdong].includes(c))continue
+  const [u,v]=xy(c)
+  if(occupied.length<7&&!occupied.some(([a,b,l])=>u>a-22&&u<a+l+22&&v>b-25&&v<b+81))pin(c,mapStage(c),'#7cd4ff')
+  else{g.fillStyle='#7cd4ff';g.beginPath();g.arc(u,v,4,0,Math.PI*2);g.fill()}
+ }
  if(me){
   const [a,b]=xy(me)
   const r=z*me[4]/111320
@@ -98,7 +129,7 @@ function draw(){
 
  showVehicle(xy,occupied)
 }
-function signature(){return JSON.stringify([start?.[0],points[0]?.[0],dest?.[0]])}
+function signature(){return JSON.stringify([start,...points,dest].map(c=>c?.slice(0,4)))}
 function remember(){
  if(!n||me)return
  try{localStorage.setItem('view:'+n,JSON.stringify({x,y,z,route:signature()}))}catch{}
@@ -113,7 +144,7 @@ function restore(){
 }
 new ResizeObserver(restore).observe(cv)
 cv.onlostpointercapture=remember
-function zoom(f){z=Math.max(.6,Math.min(220,z*f));draw();remember()}
+function zoom(f){z=Math.max(.6,Math.min(3000,z*f));draw();remember()}
 $('plus').onclick=()=>zoom(1.5);$('minus').onclick=()=>zoom(1/1.5);$('fit').onclick=()=>{localStorage.removeItem('view:'+n);fit()}
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.18:.85)}
 cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId)
@@ -146,13 +177,14 @@ function show(){
  for(const [i,id] of pairs){
  let a=document.createElement('a');a.textContent=carriers[i][0]+' ↗';a.href=i===2?'https://inpost.pl/sledzenie-przesylek?number='+id:address(id,i);a.target='_blank';$('sources').append(a,'　')}
  $('events').replaceChildren();points=[];dest=find(p.dest)
+ manual=!!p.origin;start=manual?find(p.origin):null
  $('info').textContent=!dest?'Nie rozpoznano miasta docelowego – '+p.dest:manual&&!start?'Miejsce nadania poza mapą – '+p.origin:''
  for(let r of p.rows){
  let place=locationOf(r),c=scanCity(r);if(c&&isStage(r))points.push(c)
  let item=document.createElement('div'),b=document.createElement('b')
  b.textContent=fmt(r.t)+' · '+carriers[r.i][0]
  item.append(b,label(r)+(place?' · '+place:''));$('events').append(item)
- if(c&&isStage(r))item.onclick=()=>{x=c[2];y=c[3];z=42;draw()}
+ if(c&&isStage(r))item.onclick=()=>{x=c[2];y=c[3];z=Math.max(100,z);draw()}
  }
  const named=p.rows.filter(r=>isStage(r)&&locationOf(r))
  manual=!!p.origin
@@ -161,7 +193,7 @@ function show(){
  restore()
 }
 window.addEventListener('focus',()=>{if(p&&zone!==Intl.DateTimeFormat().resolvedOptions().timeZone)show()})
-async function load(){let data=await db.get(null);list=data.list||{};n=n||data.selected||'';$('alerts').checked=!!data.alerts;setIntervalUI(data.interval||360);show()}
+async function load(){let data=await db.get(null);list=data.list||{};n=n||data.selected||'';$('alerts').checked=data.alerts!==false;setIntervalUI(data.interval||60);show()}
 $('pick').onchange=e=>{n=e.target.value;db.set({selected:n});show()}
 async function sync(id){
  loading.add(id);show()
@@ -221,19 +253,20 @@ function openForm(mode){
  $('title').value=mode?p.name:'';$('dest').value=mode?p.dest:'';$('file').value='';$('origin').value=mode?p.origin||'':''
  $('route').value=mode?p.route??'0':'auto'
  $('other').value=mode?p.other??'1':''
+ $('countryFilter').value=mode?p.countryFilter||'':''
  $('localOnly').checked=!!(mode&&p.localOnly)
  $('second').value=mode?p.second||'':''
  suggest();$('form').showModal();$('form').scrollTop=0
 }
 $('add').onclick=()=>openForm(0);$('edit').onclick=()=>openForm(1);$('sync').onclick=()=>sync(n)
-$('origin').oninput=$('dest').oninput=e=>{let key=norm(e.target.value);$('towns').replaceChildren(...cities.filter(c=>norm(c[0]).startsWith(key)).slice(0,12).map(c=>new Option('',c[0]+', '+c[1])))}
+$('origin').oninput=$('dest').oninput=e=>{let key=norm(e.target.value);$('towns').replaceChildren(...cities.filter(c=>(!$('countryFilter').value||c[1]===$('countryFilter').value)&&(norm(cityTitle(c)).startsWith(key)||norm(c[0]).startsWith(key))).slice(0,12).map(c=>new Option('',c[0]+', '+c[1])))}
 document.querySelector('form').onsubmit=async e=>{
  e.preventDefault();let id=$('number').value.toUpperCase()
  if(list[id]&&!$('number').disabled)return alert('Ta paczka już jest na liście.')
  if($('save').disabled)return
  const photo=draft
  const route=$('route').value,other=$('other').value,second=other?$('second').value.toUpperCase():''
- const model={route,other,second,localOnly:$('localOnly').checked}
+ const model={route,other,second,countryFilter:$('countryFilter').value,localOnly:$('localOnly').checked}
  const old=list[id]
  const changed=old&&JSON.stringify(links(id,old))!==JSON.stringify(links(id,model))
  const keep=old?.rows.filter(r=>links(id,model).some(([i,num])=>i===r.i&&links(id,old).some(([j,num2])=>j===i&&num===num2)))||[]
@@ -283,11 +316,13 @@ carriers.forEach(([name],i)=>{for(const key of ['route','other'])$(key).add(new 
 function suggest(){
  const val=$('number').value.toUpperCase(),id=$('route').value==='auto'?detect(val):+$('route').value
  $('second').hidden=!$('other').value
- $('only').hidden=!!$('other').value||[0,12,13,14].includes(id)
- const names=links(val,{localOnly:$('localOnly').checked,route:$('route').value,other:$('other').value,second:$('second').value}).map(([i])=>carriers[i][0]+(i>2&&i!==15?' przez 17TRACK':''))
+ $('only').hidden=!!$('countryFilter').value||!!$('other').value||[0,12,13,14].includes(id)
+ const names=links(val,{countryFilter:$('countryFilter').value,localOnly:$('localOnly').checked,route:$('route').value,other:$('other').value,second:$('second').value}).map(([i])=>carriers[i][0]+(i>2&&i!==15?' przez 17TRACK':''))
  $('guess').textContent=($('route').value==='auto'?'Sugestia · sprawdź przed zapisem. ':'')+names.join(' + ')
 }
-for(const k of ['number','route','other','second','localOnly'])$(k).oninput=suggest
+const countries=new Intl.DisplayNames(['pl'],{type:'region'})
+for(const code of [...new Set(cities.map(c=>c[1]))].sort((a,b)=>a===b?0:a==='PL'?-1:b==='PL'?1:countries.of(a).localeCompare(countries.of(b),'pl')))$('countryFilter').add(new Option(countries.of(code),code))
+for(const k of ['countryFilter','number','route','other','second','localOnly'])$(k).oninput=suggest
 
 function locate(form){
  const button=$(form?'near':'locate'),msg=$(form?'distance':'gps')
@@ -305,7 +340,7 @@ function locate(form){
    if(ticket!==revision||!$('form').open)return
    const km=a=>{const d=Math.PI/180;return 12742*Math.asin(Math.min(1,Math.sqrt(Math.sin((a[3]-c.latitude)*d/2)**2+Math.cos(c.latitude*d)*Math.cos(a[3]*d)*Math.sin((a[2]-c.longitude)*d/2)**2)))}
    let best=null,dist=Infinity
-   for(const a of cities){let k=km(a);if(k<dist){dist=k;best=a}}
+   for(const a of cities){if($('countryFilter').value&&a[1]!==$('countryFilter').value)continue;let k=km(a);if(k<dist){dist=k;best=a}}
    $('dest').value=best[0]+', '+best[1]
    msg.textContent='Sprawdź miasto przed zapisem. Odległość od centrum ok. '+dist.toFixed(1)+' km.'
   }else{

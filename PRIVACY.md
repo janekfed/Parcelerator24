@@ -1,4 +1,4 @@
-# Prywatność w AliGeoTracker 1.17
+# Prywatność w Parcelerator24 2.0
 
 ## Dane zapisane lokalnie
 

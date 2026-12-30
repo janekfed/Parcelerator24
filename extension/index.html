@@ -1,5 +1,5 @@
-<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AliGeoTracker</title><link rel="stylesheet" href="style.css">
-<header><img src="icon.png" width="43"><strong>AliGeoTracker</strong><button id="add">＋ Dodaj paczkę</button><button id="settings" title="Ustawienia">⚙</button></header>
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parcelerator24™</title><link rel="stylesheet" href="style.css">
+<header><img src="icon.png" width="43"><strong>Parcel<span style="color:#42edca">erator</span><span style="color:#ffb94e">24</span><sup style="color:#b9c5d3;font-size:.55em">™</sup></strong><button id="add">＋ Dodaj paczkę</button><button id="settings" title="Ustawienia">⚙</button></header>
 <main><aside><div id="empty"><img src="icon.png" width="72"><h2>Twoje przesyłki</h2><p>Dodaj numer, żeby zobaczyć trasę i historię paczki.</p><button id="first">＋ Dodaj paczkę</button></div><div id="details" hidden>
 <select id="pick" aria-label="Paczki"></select>
 <div id="card"><img id="photo" src="icon.png"><div><h2 id="name"></h2><code id="num"></code><small id="alias"></small><p id="status"></p></div></div>
@@ -9,7 +9,7 @@
 <h3>Historia przesyłki</h3><small id="zone"></small><section id="events"></section>
 </div></aside>
 <article><canvas></canvas><div id="vehicle" hidden></div><div id="controls"><button id="plus">+</button><button id="minus">−</button><button id="fit" title="Pokaż całą trasę">⛶</button><button id="locate" title="Moja lokalizacja" aria-label="Moja lokalizacja">⌖</button></div><div id="gps" role="status" hidden></div><div id="legend">┄┄ &nbsp; Trasa orientacyjna<span id="estimate"></span></div><small id="credit">Natural Earth · <a href="https://www.geonames.org/" target="_blank">GeoNames</a> CC BY 4.0</small></article></main>
-<dialog id="form"><form><h2>Dane paczki</h2><label>Numer przesyłki<input required pattern="[a-zA-Z0-9]{6,35}" id="number"></label><label>Nazwa<input id="title" maxlength="45" required></label><label>Przewoźnik<select id="route"></select></label><small id="guess"></small><label id="only"><input type="checkbox" id="localOnly"> Pomiń automatyczne sprawdzanie Cainiao</label>
+<dialog id="form"><form><h2>Dane paczki</h2><label>Numer przesyłki<input required pattern="[a-zA-Z0-9]{6,35}" id="number"></label><label>Nazwa<input id="title" maxlength="45" required></label><label>Trasa<select id="countryFilter"><option value="">Międzynarodowa lub nieznana</option></select></label><label>Przewoźnik<select id="route"></select></label><small id="guess"></small><label id="only"><input type="checkbox" id="localOnly"> Pomiń automatyczne sprawdzanie Cainiao</label>
 <label>Drugi przewoźnik (opcjonalnie)<select id="other"></select></label>
 <input id="second" pattern="[a-zA-Z0-9]{6,35}" placeholder="Drugi numer, jeśli jest inny" hidden>
 <label>Miasto nadania<input id="origin" placeholder="Opcjonalnie · np. Hangzhou" list="towns" maxlength="70"></label><label>Miasto docelowe<input id="dest" required list="towns"  maxlength="70"></label><button type="button" id="near">⌖ Użyj najbliższego miasta</button><small id="distance" role="status"></small><datalist id="towns"></datalist><div>Zdjęcie produktu</div>
@@ -19,4 +19,4 @@
 <div id="frequency"><label for="interval">Sprawdzaj status przesyłek w drodze</label>
 <select id="interval"><option value="15">Co 15 minut</option><option value="60">Co godzinę</option><option value="180">Co 3 godziny</option><option value="360">Co 6 godzin</option></select></div>
 <p id="intervalHelp"></p><p>Pinezki wskazują miejscowości rozpoznane w historii przesyłki lub podane przez użytkownika. Linia ciągła łączy rozpoznane miejsca, a przerywana pokazuje orientacyjną trasę do celu. Ikony pojazdów oznaczają etap podróży. Ich położenie jest szacunkowe.</p><button class="close">Gotowe</button></dialog>
-<script src="carriers.js"></script><script src="geo.js"></script><script src="app.js"></script></html>
+<script src="carriers.js"></script><script src="geo.js"></script><script src="layers.js"></script><script src="app.js"></script></html>

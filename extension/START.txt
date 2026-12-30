@@ -1,4 +1,6 @@
-AliGeoTracker 1.17 • Edge / Chrome na komputerze
+Parcelerator24™ 2.0 • Edge / Chrome na komputerze
+2.0 – Nowa nazwa AliGeoTracker. Dla trasy krajowej wybierz kraj w polu Trasa. Mapa dopasuje skalę do rozpoznanych miejsc.
+1.18 – Domyślnie włączone sprawdzanie co godzinę. Zapisane ustawienia mają pierwszeństwo.
 1.17 – Ustawienia zawierają uniwersalny opis mapy bez nazw konkretnych miejscowości.
 1.14 – Krótszy panel przesyłki, powiązany numer pod głównym i krótkie potwierdzenie zapisu.
 1.13 – Kliknięcie powiadomienia pokazuje przesyłkę z ostatnio zapisanymi danymi. Rozszerzenie przywraca istniejącą kartę lub otwiera nową.
@@ -11,11 +13,11 @@ Aktualizacja z wcześniejszej wersji
 Zamknij kartę aplikacji. Zastąp pliki w folderze z dotychczasowym manifest.json. W edge://extensions lub chrome://extensions kliknij ikonę odświeżenia rozszerzenia i zaakceptuj dostęp do nowych źródeł, jeśli przeglądarka o niego poprosi. Nie usuwaj rozszerzenia. Ręcznie zapisane paczki pozostaną w profilu i zachowają Cainiao + DPD. Nie ma już paczki demonstracyjnej.
 
 Nowa instalacja
-Rozpakuj ZIP do stałego folderu. W edge://extensions lub chrome://extensions włącz Tryb dewelopera, wybierz Załaduj rozpakowane i wskaż folder AliGeoTracker z manifest.json. Uruchom przez ikonę rozszerzenia.
+Rozpakuj ZIP do stałego folderu. W edge://extensions lub chrome://extensions włącz Tryb dewelopera, wybierz Załaduj rozpakowane i wskaż folder Parcelerator24 z manifest.json. Uruchom przez ikonę rozszerzenia.
 
 Dodaj paczkę
 • Wprowadź numer i sprawdź sugestię. Format numeru bywa wspólny dla kilku przewoźników. W razie wątpliwości wybierz firmę ręcznie. Bez dopasowania numer trafi do automatycznego wykrywania 17TRACK.
-• Polski numer domyślnie jest też sprawdzany w Cainiao. Możesz to wyłączyć w formularzu albo wybrać drugie źródło ręcznie. Gdy numer zagraniczny jest inny, wybierz drugiego przewoźnika i wprowadź jego numer.
+• Na trasie międzynarodowej lub nieznanej polski numer domyślnie jest też sprawdzany w Cainiao. Możesz to wyłączyć w formularzu albo wybrać drugie źródło ręcznie. Gdy numer zagraniczny jest inny, wybierz drugiego przewoźnika i wprowadź jego numer.
 • Wpisz nazwę i miasto docelowe. Jeśli znasz miasto nadania, wybierz je z podpowiedzi. W innym razie początek to najstarszy skan zawierający miejsce, a czasem tylko kraj. Nie musi to być adres sprzedawcy. Nierozpoznane miejsca pozostają w historii bez pinezki. Baza GeoNames obejmuje wybrane miasta. Dopasowanie może być niedokładne.
 • Zdjęcie wybierz z pliku lub wklej przez Ctrl+V. Kliknij Zapisz. Zostaw karty odczytu w tle do ok. 30 sekund. Przejęcie karty może przerwać odczyt. W razie problemu sprawdź link operatora. Wyłącz automatyczne tłumaczenie stron.
 • Pomarańczowy znacznik oznacza początek, turkusowy ostatnie rozpoznane miejsce, biały cel. Gdy miejsca się pokrywają, widoczna jest jedna etykieta. Linia ciągła łączy punkty w kolejności skanów, przerywana wskazuje kierunek do celu. Mapa nie pokazuje GPS ani faktycznego przebiegu drogi. Przybliżaj kółkiem, przeciągaj myszą. ⛶ przywraca widok.
@@ -23,7 +25,7 @@ Dodaj paczkę
 
 Dostęp i ograniczenia
 Cainiao i DPD Polska korzystają z global.cainiao.com i tracktrace.dpd.com.pl. InPost Polska korzysta z publicznego API api-shipx-pl.easypack24.net. Pozostałe źródła korzystają z widocznej historii t.17track.net. Numer trafia do wskazanych źródeł. Dla źródeł internetowych rozszerzenie otwiera tymczasowe karty i odczytuje widoczny tekst w bieżącym profilu. Adresy mogą pozostać w historii przeglądarki. Nazwy, zdjęcia i historia są przechowywane lokalnie. Brak konta lub klucza API.
-Odczyt jest eksperymentalny. Zmiana układu strony, brak danych, ograniczenia operatora, weryfikacja lub nietypowy format daty mogą uniemożliwić odczyt. Obsługa 17TRACK wymaga widocznej historii ze strefą przy zdarzeniach. Powtórzone zdarzenia są łączone w obrębie źródła. Nieudana próba nie kasuje historii. Zaznacz „Powiadamiaj o zmianie statusu przesyłki” i wybierz sprawdzanie co 15 minut, godzinę, 3 lub 6 godzin. Po aktualizacji decyduje dotychczasowe ustawienie powiadomień. Domyślny odstęp wynosi 6 godzin. Przeglądarka musi działać. Po rozpoznaniu doręczenia sprawdzanie tej paczki kończy się automatycznie. Historia i ręczne odświeżanie pozostają dostępne.
+Odczyt jest eksperymentalny. Zmiana układu strony, brak danych, ograniczenia operatora, weryfikacja lub nietypowy format daty mogą uniemożliwić odczyt. Obsługa 17TRACK wymaga widocznej historii ze strefą przy zdarzeniach. Powtórzone zdarzenia są łączone w obrębie źródła. Nieudana próba nie kasuje historii. Domyślnie sprawdzamy przesyłki co godzinę. W ustawieniach możesz wybrać 15 minut, godzinę, 3 lub 6 godzin albo odznaczyć „Powiadamiaj o zmianie statusu przesyłki”. Zapisany wybór zostaje zachowany po aktualizacji. Przeglądarka musi działać. Po rozpoznaniu doręczenia sprawdzanie tej paczki kończy się automatycznie. Historia i ręczne odświeżanie pozostają dostępne.
 Mapa offline: Natural Earth via GeoPandas, public domain. Miasta: GeoNames via geonamescache, https://www.geonames.org/ CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ – wybrane pola i zaokrąglone współrzędne.
 
 Mapa – szerszy kadr po otwarciu oraz po kliknięciu ⛶. Changdong Town w skanie Cainiao to przypuszczalne dopasowanie do miejscowości w Jiangxi (Wikidata Q14474982, CC0). Żółte kropki na odcinku trasy wskazują niepotwierdzone dopasowanie. Zapisane skany zostaną przeliczone po otwarciu.
