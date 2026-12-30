@@ -1,4 +1,7 @@
-Parcelerator24™ 2.0 • Edge / Chrome na komputerze
+Parcelerator24™ 2.3 • Edge / Chrome na komputerze
+2.3 – Jednolity kolor napisu Parcelerator w nagłówku.
+2.2 – „Wklej zdjęcie” obsługuje również skopiowane pliki udostępnione przez przeglądarkę. Jeśli plik nie jest dostępny, użyj Ctrl+V albo wybierz go z dysku.
+2.1 – „Wklej zdjęcie” prosi przy pierwszym użyciu o opcjonalny dostęp do schowka. Ctrl+V działa również bez tej zgody. Zdjęcie pozostaje w profilu przeglądarki.
 2.0 – Nowa nazwa AliGeoTracker. Dla trasy krajowej wybierz kraj w polu Trasa. Mapa dopasuje skalę do rozpoznanych miejsc.
 1.18 – Domyślnie włączone sprawdzanie co godzinę. Zapisane ustawienia mają pierwszeństwo.
 1.17 – Ustawienia zawierają uniwersalny opis mapy bez nazw konkretnych miejscowości.

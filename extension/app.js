@@ -214,7 +214,13 @@ async function picture(getImage){
  try{
   const blob=await getImage()
   if(!blob)throw Error()
-  const bmp=await createImageBitmap(blob)
+  let bmp
+  try{bmp=await createImageBitmap(blob)}
+  catch(error){
+   if(error.name!=='InvalidStateError')throw error
+   const typical=/^image\/(png|jpeg|webp|gif|bmp|avif)$/i.test(blob.type)||/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(blob.name||'')
+   throw {hint:typical?'Nie można otworzyć obrazu. Plik może być uszkodzony lub mieć błędne rozszerzenie.':'Nieobsługiwany format pliku. Wybierz zdjęcie, np. PNG, JPG lub WebP.'}
+  }
   const a=document.createElement('canvas')
   a.width=a.height=200
   const ctx=a.getContext('2d'),scale=200/Math.max(bmp.width,bmp.height)
@@ -223,8 +229,8 @@ async function picture(getImage){
   ctx.drawImage(bmp,(200-w)/2,(200-h)/2,w,h)
   bmp.close()
   if(ticket===revision)preview(a.toDataURL('image/jpeg',.9),'Zdjęcie gotowe. Kliknij Zapisz, aby zachować zmiany.')
- }catch{
-  if(ticket===revision)preview(draft,'Nie udało się odczytać obrazu. Skopiuj obraz i użyj Ctrl+V lub wybierz plik.')
+ }catch(error){
+  if(ticket===revision)preview(draft,error?.hint||'Nie udało się odczytać obrazu. Skopiuj obraz i użyj Ctrl+V lub wybierz plik.')
  }
 }
 $('choose').onclick=()=>$('file').click()
@@ -233,16 +239,60 @@ $('file').onchange=e=>{
  if(file)picture(()=>file)
  e.target.value=''
 }
+function pastedFile(data){
+ const files=Array.from(data?.files||[])
+ if(!files.length){
+  for(const item of Array.from(data?.items||[])){
+   if(item.kind==='file'){
+    const file=item.getAsFile()
+    if(file)files.push(file)
+   }
+  }
+ }
+ return files.find(f=>f.type.startsWith('image/')||/\.(png|jpe?g|webp|bmp|gif|avif)$/i.test(f.name))||files[0]
+}
+// ClipboardItem can omit Windows file lists. Capture the native paste event
+// inside the modal, without inserting clipboard text into the user's fields.
+function nativeClipboardFile(){
+ const sink=document.createElement('textarea')
+ sink.style.cssText='position:fixed;opacity:0;width:1px;height:1px;pointer-events:none'
+ const previous=document.activeElement
+ let file
+ sink.addEventListener('paste',e=>{
+  e.preventDefault()
+  e.stopPropagation()
+  file=pastedFile(e.clipboardData)
+ })
+ $('form').append(sink)
+ try{
+  sink.focus({preventScroll:true})
+  document.execCommand('paste')
+ }catch{}finally{
+  sink.remove()
+  previous?.focus({preventScroll:true})
+ }
+ return file
+}
 $('paste').onclick=()=>picture(async()=>{
- const items=await navigator.clipboard.read()
+ const denied='Brak dostępu do schowka. Wklej zdjęcie skrótem Ctrl+V lub wybierz plik.'
+ const ticket=revision
+ let granted=false
+ try{granted=await chrome.permissions.request({permissions:['clipboardRead']})}catch{}
+ if(!granted)throw {hint:denied}
+ if(ticket!==revision||!$('form').open)return
+ const file=nativeClipboardFile()
+ if(file)return file
+ let items
+ try{items=await navigator.clipboard.read()}catch{throw {hint:denied}}
  for(const item of items){
-  const type=item.types.find(t=>['image/png','image/jpeg','image/webp'].includes(t))
+  const type=item.types.find(t=>t.startsWith('image/'))
   if(type)return item.getType(type)
  }
+ throw {hint:'Przeglądarka nie udostępniła obrazu ani pliku. Spróbuj Ctrl+V, „Kopiuj obraz” w ShareX lub „Wybierz plik”.'}
 })
 document.addEventListener('paste',e=>{
  if(!$('form').open)return
- const file=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'))
+ const file=pastedFile(e.clipboardData)
  if(file){e.preventDefault();picture(()=>file)}
 })
 function openForm(mode){

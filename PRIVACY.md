@@ -1,4 +1,4 @@
-# Prywatność w Parcelerator24 2.0
+# Prywatność w Parcelerator24 2.3
 
 ## Dane zapisane lokalnie
 
@@ -16,6 +16,6 @@ Zapis i odświeżenie przekazują numer przesyłki do wybranych źródeł. Są t
 - Pamięć lokalna zachowuje dane między uruchomieniami.
 - Alarmy i powiadomienia służą do opcjonalnego odświeżania w tle. Nazwa paczki i status mogą pojawić się w powiadomieniach systemowych.
 - Geolokalizacja działa po kliknięciu odpowiedniego przycisku. Rozszerzenie nie zapisuje współrzędnych urządzenia w historii przesyłek. Wybrane miasto docelowe jest zapisywane. Usługa lokalizacji przeglądarki może korzystać z sieci.
-- Odczyt zdjęcia ze schowka następuje po poleceniu wklejenia. Miniatura zostaje w profilu.
+- Opcjonalne uprawnienie `clipboardRead` umożliwia działanie przycisku „Wklej zdjęcie”. Ctrl+V i wybór pliku nie wymagają tej zgody. Odczyt zdjęcia ze schowka następuje po poleceniu wklejenia. Miniatura zostaje w profilu.
 
 Projekt nie używa własnego serwera ani telemetrii.

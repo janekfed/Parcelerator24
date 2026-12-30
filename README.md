@@ -2,11 +2,11 @@
 
 **Every scan. One map.**
 
-Dawniej AliGeoTracker. [Pobierz wersję 2.0](downloads/Parcelerator24_v2.0.zip?raw=true) · [Instalacja](#jak-zainstalować-rozszerzenie-z-dysku) · [Aktualizacja](#aktualizacja-bez-utraty-paczek)
+Dawniej AliGeoTracker. [Pobierz wersję 2.3](downloads/Parcelerator24_v2.3.zip?raw=true) · [Instalacja](#jak-zainstalować-rozszerzenie-z-dysku) · [Aktualizacja](#aktualizacja-bez-utraty-paczek)
 
 Wybierz kraj w polu **Trasa**, aby ograniczyć wyszukiwanie miejscowości do tego kraju. Mapa dopasuje skalę do trasy i pokaże rozpoznane przystanki po drodze.
 
-**Jedna mapa dla międzynarodowego i krajowego etapu przesyłki.** Rozszerzenie do Edge i Chrome na komputerze, z polskim interfejsem. Wersja testowa 2.0.
+**Jedna mapa dla międzynarodowego i krajowego etapu przesyłki.** Rozszerzenie do Edge i Chrome na komputerze, z polskim interfejsem. Wersja testowa 2.3.
 
 ![Mapa podróży z Guangzhou przez Szanghaj do Krakowa](docs/mapa.png)
 
@@ -30,7 +30,7 @@ Powiadomienia korzystają z tych samych tłumaczeń co historia. Busik i samolot
 
 ### Czy mogę zainstalować Parcelerator24 na telefonie?
 
-Wersja 2.0 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
+Wersja 2.3 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
 
 Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, otwórz stronę przewoźnika lub [Cainiao](https://global.cainiao.com/), wklej numer i wybierz **Track**. Stronę możesz dodać do ekranu głównego z menu przeglądarki. Ten skrót otwiera stronę śledzenia przewoźnika.
 
@@ -38,9 +38,9 @@ Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, 
 
 ### 1. Pobierz i rozpakuj
 
-**[Pobierz Parcelerator24 2.0 w pliku ZIP](https://github.com/janekfed/Parcelerator24/raw/refs/heads/main/downloads/Parcelerator24_v2.0.zip)**
+**[Pobierz Parcelerator24 2.3 w pliku ZIP](https://github.com/janekfed/Parcelerator24/raw/refs/heads/main/downloads/Parcelerator24_v2.3.zip)**
 
-1. W Windows otwórz folder **Pobrane**. Kliknij prawym przyciskiem myszy plik **Parcelerator24_v2.0.zip**.
+1. W Windows otwórz folder **Pobrane**. Kliknij prawym przyciskiem myszy plik **Parcelerator24_v2.3.zip**.
 2. Wybierz **Wyodrębnij wszystkie…**, wskaż stałe miejsce, np. **Dokumenty**, i kliknij **Wyodrębnij**.
 3. Otwórz wypakowany folder **Parcelerator24**. Jeśli widzisz w nim pliki **manifest.json**, **app.js** i **icon.png**, to właśnie ten folder wybierzesz w przeglądarce. Windows może ukrywać końcówki nazw plików.
 
@@ -85,7 +85,7 @@ Wpisz numer przesyłki, nazwę i miasto docelowe. Sprawdź sugerowanego przewoź
 
 ![Dodawanie przesyłki i wybór źródeł](docs/dodawanie.png)
 
-- Wklej zdjęcie produktu skrótem **Ctrl+V** albo wybierz plik.
+- Kliknij **Wklej zdjęcie** i zezwól na odczyt schowka albo użyj **Ctrl+V** bez dodatkowej zgody. Jeśli przeglądarka nie przekazuje skopiowanego pliku, wybierz **Kopiuj obraz** w ShareX lub **Wybierz plik** w formularzu.
 - Pozostaw tymczasowe karty przewoźników w tle do zakończenia odczytu.
 - Kliknij zdarzenie z rozpoznanym miastem, by przybliżyć mapę. Daty uwzględniają strefę czasową przeglądarki.
 
