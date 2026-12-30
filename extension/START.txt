@@ -1,4 +1,5 @@
-AliGeoTracker 1.11 • Edge / Chrome na komputerze
+AliGeoTracker 1.12 • Edge / Chrome na komputerze
+1.12 – Powiadomienia pokazują busik lub samolot zgodnie z etapem na mapie. Pozostałe etapy zachowują logo.
 1.11 – Miniatury pojazdów oznaczają etap przewozu. Pozycja samolotu jest ilustracją upływu czasu od wpisu o opuszczeniu kraju, a nie lokalizacją GPS. Po 12 godzinach zatrzymuje się na 75% trasy do kolejnego statusu.
 1.10 – Ujednolicono nazwy etapów. Aktualizacja przewoźnika pozostaje tylko w historii.
 1.9 – Mapa i panel pokazują opuszczenie kraju nadania przy ostatnim znanym punkcie. Powiadomienia korzystają z tłumaczeń historii.

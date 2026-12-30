@@ -42,6 +42,17 @@ function parseIn(data,n){
 }
 
 const dict={'Leaving from departure country/region':'Oczekiwanie na lot','Export customs clearance complete':'Odprawa eksportowa zakończona','Export customs clearance started':'Rozpoczęto odprawę eksportową','Arrived at departure transport hub':'Dotarcie do terminala transportowego','Departed from sorting center':'Wyjazd z sortowni','Processing at sorting center':'Przetworzenie w sortowni','Received by logistics company':'Przekazano przewoźnikowi','Carrier update':'Aktualizacja przewoźnika','Departed from departure country/region':'Opuszczenie kraju nadania','Arrived at destination country/region':'Dotarła do kraju docelowego'}
-const label=r=>{let s=r.s.replace(/^\[.*?\]\s*/,'').trim();return dict[s]||s}
+const label=r=>{let s=r.s.replace(/^\[.*?\]\s*/,'').trim();if(/^Out for delivery(?:$|[ .,:–-])/i.test(s))return 'Wydano do doręczenia'
+ if(/^Departed from (?:local )?sorting cent(?:er|re)(?:$|[ .,:–-])/i.test(s))return 'Wyjazd z sortowni'
+ if(/^Departed from (?:local )?distribution cent(?:er|re)(?:$|[ .,:–-])/i.test(s))return 'Wyjazd z centrum dystrybucyjnego'
+ return dict[s]||s}
 
 const isStage=r=>label(r)!=='Aktualizacja przewoźnika'
+
+function transportIcon(row){
+ const status=label(row)
+ const flight=status==='Opuszczenie kraju nadania'
+ const waiting=status==='Oczekiwanie na lot'
+ const van=/^(Wyjazd z sortowni|Wyjazd z centrum dystrybucyjnego|Wydan[aoey] do doręczenia|Przekazan[aoey] do doręczenia|W doręczeniu|W drodze do doręczenia|Przesyłka (?:wydana|przekazana) do doręczenia)(?:$|[ .,:–-])/i.test(status)
+ return flight||waiting?'jet.png':van?'van.png':'icon.png'
+}

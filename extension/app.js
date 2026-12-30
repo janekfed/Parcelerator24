@@ -307,7 +307,7 @@ function showVehicle(xy,boxes){
  const status=label(row)
  const flight=status==='Opuszczenie kraju nadania'
  const waiting=status==='Oczekiwanie na lot'
- const van=/^(Wyjazd z sortowni|Departed from (?:local )?(?:sorting|distribution) cent(?:er|re)|Out for delivery|Wydan[aoey] do doręczenia|Przekazan[aoey] do doręczenia|W doręczeniu|W drodze do doręczenia|Przesyłka (?:wydana|przekazana) do doręczenia)(?:$|[ .,:–-])/i.test(status)
+ const van=transportIcon(row)==='van.png'
  if(!flight&&!waiting&&!van)return
  const [a,b]=xy(origin),[u,v]=xy(dest)
  const bend=Math.min(h*.22,Math.abs(a-u)*.3)

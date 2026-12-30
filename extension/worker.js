@@ -59,7 +59,7 @@ async function update(n){
  p.alias=results.find(r=>r.alias)?.alias||p.alias;p.count=results.map(r=>r.rows.length);p.checked=Date.now()
  await db.set({list})
  const latest=p.rows.find(isStage)
- if(alerts&&last&&latest?.t>last)chrome.notifications.create({type:'basic',iconUrl:'icon.png',title:p.name,message:label(latest)})
+ if(alerts&&last&&latest?.t>last)chrome.notifications.create({type:'basic',iconUrl:transportIcon(latest),title:p.name,message:label(latest)})
  }finally{busy.delete(n)}
 }
 let queue=Promise.resolve()
