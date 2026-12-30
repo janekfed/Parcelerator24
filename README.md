@@ -1,6 +1,6 @@
 # AliGeoTracker
 
-**Jedna mapa dla międzynarodowego i krajowego etapu przesyłki.** Rozszerzenie do Edge i Chrome na komputerze, z polskim interfejsem. Wersja testowa 1.13.0.
+**Jedna mapa dla międzynarodowego i krajowego etapu przesyłki.** Rozszerzenie do Edge i Chrome na komputerze, z polskim interfejsem. Wersja testowa 1.14.0.
 
 ![Mapa podróży z Guangzhou przez Szanghaj do Krakowa](docs/mapa.png)
 
@@ -14,7 +14,9 @@ Chciałem móc otworzyć jedną mapę świata i od razu zobaczyć, **skąd paczk
 
 Historia łączy wpisy obu przewoźników i przelicza godziny na strefę czasową przeglądarki. Na mapie widać, jak zmienia się etap podróży. Przykładowo po wyjeździe z sortowni mogą pojawić się kolejno statusy „Dotarcie do terminala transportowego”, „Rozpoczęto odprawę eksportową”, „Odprawa eksportowa zakończona” i „Oczekiwanie na lot”.
 
-W wersji 1.13 busik oznacza transport drogowy. Po wpisie „Opuszczenie kraju nadania” samolot pokazuje orientacyjny postęp na podstawie czasu od skanu. Po 12 godzinach zatrzymuje się na 75% trasy i czeka na kolejny status. Ikony nie pokazują lokalizacji GPS.
+W wersji 1.14 powiązany numer znajdziesz pod głównym numerem paczki. Krótszy panel zostawia więcej miejsca na historię. Potwierdzenie zapisu znika po czterech sekundach.
+
+Busik oznacza transport drogowy. Po wpisie „Opuszczenie kraju nadania” samolot pokazuje orientacyjny postęp na podstawie czasu od skanu. Po 12 godzinach zatrzymuje się na 75% trasy i czeka na kolejny status. Ikony nie pokazują lokalizacji GPS.
 
 Powiadomienia korzystają z tych samych tłumaczeń co historia. Busik i samolot oznaczają te same etapy co na mapie. Przy pozostałych zdarzeniach widzisz logo AliGeoTrackera. Kliknięcie powiadomienia przywraca okno i wyświetla ostatnio zapisane dane właściwej przesyłki. Jeśli karta jest zamknięta, otwiera się nowa.
 
@@ -22,7 +24,7 @@ Powiadomienia korzystają z tych samych tłumaczeń co historia. Busik i samolot
 
 ### Czy mogę zainstalować AliGeoTracker na telefonie?
 
-Wersja 1.13 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
+Wersja 1.14 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
 
 Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, otwórz stronę przewoźnika lub [Cainiao](https://global.cainiao.com/), wklej numer i wybierz **Track**. Stronę możesz dodać do ekranu głównego z menu przeglądarki. Ten skrót otwiera stronę śledzenia przewoźnika.
 
@@ -30,9 +32,9 @@ Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, 
 
 ### 1. Pobierz i rozpakuj
 
-**[Pobierz AliGeoTracker 1.13 w pliku ZIP](https://github.com/janekfed/AliGeoTracker/raw/refs/heads/main/downloads/AliGeoTracker_v1.13.zip)**
+**[Pobierz AliGeoTracker 1.14 w pliku ZIP](https://github.com/janekfed/AliGeoTracker/raw/refs/heads/main/downloads/AliGeoTracker_v1.14.zip)**
 
-1. W Windows otwórz folder **Pobrane**. Kliknij prawym przyciskiem myszy plik **AliGeoTracker_v1.13.zip**.
+1. W Windows otwórz folder **Pobrane**. Kliknij prawym przyciskiem myszy plik **AliGeoTracker_v1.14.zip**.
 2. Wybierz **Wyodrębnij wszystkie…**, wskaż stałe miejsce, np. **Dokumenty**, i kliknij **Wyodrębnij**.
 3. Otwórz wypakowany folder **AliGeoTracker**. Jeśli widzisz w nim pliki **manifest.json**, **app.js** i **icon.png**, to właśnie ten folder wybierzesz w przeglądarce. Windows może ukrywać końcówki nazw plików.
 

@@ -118,6 +118,13 @@ $('plus').onclick=()=>zoom(1.5);$('minus').onclick=()=>zoom(1/1.5);$('fit').oncl
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.18:.85)}
 cv.onpointerdown=e=>cv.setPointerCapture(e.pointerId)
 cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){x-=e.movementX/z;y+=e.movementY/z/1.3;draw()}}
+let savedTimer,savedId
+function confirmSaved(id){
+ clearTimeout(savedTimer)
+ savedId=id
+ $('saved').textContent=n===id?'✓ Zapisano lokalnie w tej przeglądarce':''
+ savedTimer=setTimeout(()=>{savedId=null;$('saved').textContent=''},4000)
+}
 function show(){
  if(!Object.hasOwn(list,n))n=Object.keys(list)[0]||''
  p=list[n]
@@ -130,16 +137,16 @@ function show(){
  $('pick').value=n
  $('photo').src=p.photo||'icon.png';$('name').textContent=p.name;$('num').textContent=n
  $('status').textContent=p.rows.some(isStage)?label(p.rows.find(isStage)):'Oczekiwanie na dane'
- $('info').textContent='Cel · '+p.dest+(p.alias?'   |   Powiązany numer '+p.alias:'')
+ $('alias').textContent=p.alias&&p.alias!==n?'Powiązany numer · '+p.alias:''
  $('del').hidden=$('edit').hidden=!n
  $('sync').disabled=loading.has(n);$('sync').textContent=loading.has(n)?'Pobieranie…':'↻ Odśwież'
- $('saved').textContent='✓ Zapisano lokalnie w tej przeglądarce'
+ if(savedId!==n)$('saved').textContent=''
  $('report').textContent=loading.has(n)?'Sprawdzam: '+pairs.map(([i])=>carriers[i][0]).join(' + '):!p.checked?'Brak zakończonego odczytu.':fmt(p.checked)+' · '+pairs.map(([id],j)=>carriers[id][0]+': '+(p.count?.[j]||(id===0&&autoCN(n,p)?'brak nowych danych':'brak odczytu'))).join(' · ')
  $('sources').replaceChildren()
  for(const [i,id] of pairs){
  let a=document.createElement('a');a.textContent=carriers[i][0]+' ↗';a.href=i===2?'https://inpost.pl/sledzenie-przesylek?number='+id:address(id,i);a.target='_blank';$('sources').append(a,'　')}
  $('events').replaceChildren();points=[];dest=find(p.dest)
- if(!dest)$('info').textContent+=' · Nie rozpoznano miasta'
+ $('info').textContent=!dest?'Nie rozpoznano miasta docelowego – '+p.dest:manual&&!start?'Miejsce nadania poza mapą – '+p.origin:''
  for(let r of p.rows){
  let place=locationOf(r),c=scanCity(r);if(c&&isStage(r))points.push(c)
  let item=document.createElement('div'),b=document.createElement('b')
@@ -151,12 +158,6 @@ function show(){
  manual=!!p.origin
  const from=p.origin||locationOf(named.at(-1)||{s:''})
  start=manual?find(from):named.length?scanCity(named.at(-1)):null
- const firstTitle=manual?'Nadanie':named.length?label(named.at(-1)):'Nadanie'
- const firstLine=firstTitle+' – '+(from||(!p.country?'brak danych':''))+(p.country?(from?' · ':'')+(p.country==='Mainland China'?'Chiny':p.country):'')+(from&&!start?' (poza mapą)':'')
- const lastTitle=stageAt(named[0])
- const lastPlace=points[0]&&scanCity(named[0])===points[0]?points[0][0]:named.length?locationOf(named[0]):''
- const lastLine=named.length&&(manual||locationOf(named[0])!==from||lastTitle!==firstTitle)?lastTitle+' – '+lastPlace+'\n':''
- $('info').textContent=firstLine+'\n'+lastLine+$('info').textContent.replace('   |   Powiązany numer ','\nPowiązany numer · ')
  restore()
 }
 window.addEventListener('focus',()=>{if(p&&zone!==Intl.DateTimeFormat().resolvedOptions().timeZone)show()})
@@ -239,7 +240,7 @@ document.querySelector('form').onsubmit=async e=>{
  if(changed&&keep.length<old.rows.length&&!confirm('Usunąć skany odłączonego źródła? Pozostała historia zostanie zachowana.'))return
  list[id]={rows:[],...(changed?{rows:keep}:old),...model,origin:$('origin').value.trim(),name:$('title').value.trim()||id,dest:$('dest').value.trim(),photo};n=id
  try{await db.set({list,selected:n})}catch{await load();alert('Nie udało się zapisać paczki. Sprawdź wolne miejsce w profilu przeglądarki.');return}
- $('form').close();sync(id)
+ $('form').close();confirmSaved(id);sync(id)
 }
 $('del').onclick=async()=>{if(confirm('Usunąć paczkę i historię?')){localStorage.removeItem('view:'+n);delete list[n];n='';await db.set({list,selected:''});show()}}
 $('settings').onclick=()=>$('prefs').showModal()

@@ -17,3 +17,9 @@ button:disabled{opacity:.55}
 @keyframes hoverjet{to{transform:translateY(-3px)}}
 #estimate{display:block;color:#e3edf8;font-size:12px}
 #legend{max-width:calc(100% - 32px);pointer-events:none}
+
+#card{margin-bottom:10px}
+#card>div{min-width:0;overflow-wrap:anywhere}
+#alias{display:block;color:#9eb4c9;font-size:12px;margin-top:3px}
+#status{width:fit-content}
+#alias:empty,#info:empty,#saved:empty{display:none}
