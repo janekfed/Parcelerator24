@@ -40,3 +40,8 @@ function parseIn(data,n){
  const words={delivered:'Doręczono',ready_to_pickup:'Gotowa do odbioru',out_for_delivery:'Wydana do doręczenia',adopted_at_source_branch:'Przyjęta w oddziale nadawczym',adopted_at_target_branch:'Przyjęta w oddziale docelowym',sent_from_source_branch:'Wysłana z oddziału',confirmed:'Przygotowana przez nadawcę',in_transit:'W drodze',taken_by_courier:'Odebrana przez kuriera',dispatched_by_sender:'Nadana przez nadawcę'}
  return (data.tracking_details||[]).filter(r=>r.status&&/(Z|[+-]\d\d:\d\d)$/.test(r.datetime)).map(r=>({i:2,t:Date.parse(r.datetime),s:words[r.status]||r.status,place:r.location?.city||(typeof r.location==='string'?r.location:r.agency)||''})).filter(r=>Number.isFinite(r.t))
 }
+
+const dict={'Leaving from departure country/region':'Oczekiwanie na lot','Export customs clearance complete':'Odprawa eksportowa zakończona','Export customs clearance started':'Rozpoczęto odprawę eksportową','Arrived at departure transport hub':'Dotarcie do terminala transportowego','Departed from sorting center':'Wyjazd z sortowni','Processing at sorting center':'Przetworzenie w sortowni','Received by logistics company':'Przekazano przewoźnikowi','Carrier update':'Aktualizacja przewoźnika','Departed from departure country/region':'Opuszczenie kraju nadania','Arrived at destination country/region':'Dotarła do kraju docelowego'}
+const label=r=>{let s=r.s.replace(/^\[.*?\]\s*/,'').trim();return dict[s]||s}
+
+const isStage=r=>label(r)!=='Aktualizacja przewoźnika'

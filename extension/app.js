@@ -1,5 +1,4 @@
 const $=id=>document.getElementById(id), db=chrome.storage.local
-const dict={'Leaving from departure country/region':'Oczekiwanie na lot','Export customs clearance complete':'Odprawa eksportowa zakończona','Export customs clearance started':'Rozpoczęto odprawę eksportową','Arrived at departure transport hub':'Dotarła do terminala transportowego','Departed from sorting center':'Wyjazd z sortowni','Processing at sorting center':'Przetwarzanie w sortowni','Received by logistics company':'Przekazano przewoźnikowi','Carrier update':'Aktualizacja przewoźnika','Departed from departure country/region':'Opuszczenie kraju nadania','Arrived at destination country/region':'Dotarła do kraju docelowego'}
 const fmt=t=>new Date(t).toLocaleString('pl-PL',{year:'numeric',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})
 const norm=s=>s.toLowerCase().trim().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const lookup=new Map()
@@ -8,22 +7,22 @@ const find=s=>lookup.get(norm(s.replace(/ (District|Town)$/i,'')))
 // Candidate town centre, not the coordinates of a warehouse. Wikidata Q14474982
 const departureStages=new Set([
  'Wyjazd z sortowni',
- 'Dotarła do terminala transportowego',
+ 'Dotarcie do terminala transportowego',
  'Rozpoczęto odprawę eksportową',
  'Odprawa eksportowa zakończona',
- 'Oczekiwanie na lot'
+ 'Oczekiwanie na lot',
+ 'Opuszczenie kraju nadania'
 ])
 function stageAt(r){
  if(!r)return ''
  // Only use a departure status for the latest named scan of the same leg.
- const latest=p.rows[0]
- if(latest?.i===r.i && p.rows.find(e=>locationOf(e))===r &&
+ const latest=p.rows.find(isStage)
+ if(latest?.i===r.i && p.rows.find(e=>isStage(e)&&locationOf(e))===r &&
     departureStages.has(label(latest)))return label(latest)
  return label(r)
 }
 function mapStage(city,first=false){
- const events=p.rows.filter(r=>scanCity(r)===city)
- if(first&&events.length&&label(events.at(-1))==='Przetwarzanie w sortowni')return 'Sortownia'
+ const events=p.rows.filter(r=>isStage(r)&&scanCity(r)===city)
  return stageAt(first?events.at(-1):events[0])||'Skan przesyłki'
 }
 const changdong=['Changdong Town','CN',116+6/3600,28+40/60+46/3600]
@@ -33,7 +32,6 @@ function scanCity(r){
  return name&&find(name)
 }
 const locationOf=r=>r.place||r.s.match(/^\[([^\]]+)\]/)?.[1]||r.s.split(/, | - /).slice(0,-1).find(v=>find(v))||''
-const label=r=>{let s=r.s.replace(/^\[.*?\]\s*/,'');return dict[s]||s}
 let me,start,manual,zone
 let list={},n='',p,points=[],dest,loading=new Set()
 const cv=document.querySelector('canvas'),g=cv.getContext('2d')
@@ -98,6 +96,7 @@ function draw(){
   pin(me,'Dokładność ± '+Math.round(me[4])+' m','#58adff')
  }
 
+ showVehicle(xy,occupied)
 }
 function signature(){return JSON.stringify([start?.[0],points[0]?.[0],dest?.[0]])}
 function remember(){
@@ -130,7 +129,7 @@ function show(){
  $('pick').replaceChildren(...Object.entries(list).map(([id,a])=>new Option(a.name+' · '+id,id)))
  $('pick').value=n
  $('photo').src=p.photo||'icon.png';$('name').textContent=p.name;$('num').textContent=n
- $('status').textContent=p.rows.length?label(p.rows[0]):'Oczekiwanie na dane'
+ $('status').textContent=p.rows.some(isStage)?label(p.rows.find(isStage)):'Oczekiwanie na dane'
  $('info').textContent='Cel · '+p.dest+(p.alias?'   |   Powiązany numer '+p.alias:'')
  $('del').hidden=$('edit').hidden=!n
  $('sync').disabled=loading.has(n);$('sync').textContent=loading.has(n)?'Pobieranie…':'↻ Odśwież'
@@ -142,17 +141,17 @@ function show(){
  $('events').replaceChildren();points=[];dest=find(p.dest)
  if(!dest)$('info').textContent+=' · Nie rozpoznano miasta'
  for(let r of p.rows){
- let place=locationOf(r),c=scanCity(r);if(c)points.push(c)
+ let place=locationOf(r),c=scanCity(r);if(c&&isStage(r))points.push(c)
  let item=document.createElement('div'),b=document.createElement('b')
  b.textContent=fmt(r.t)+' · '+carriers[r.i][0]
  item.append(b,label(r)+(place?' · '+place:''));$('events').append(item)
- if(c)item.onclick=()=>{x=c[2];y=c[3];z=42;draw()}
+ if(c&&isStage(r))item.onclick=()=>{x=c[2];y=c[3];z=42;draw()}
  }
- const named=p.rows.filter(r=>locationOf(r))
+ const named=p.rows.filter(r=>isStage(r)&&locationOf(r))
  manual=!!p.origin
  const from=p.origin||locationOf(named.at(-1)||{s:''})
  start=manual?find(from):named.length?scanCity(named.at(-1)):null
- const firstTitle=manual?'Nadanie':named.length?(label(named.at(-1))==='Przetwarzanie w sortowni'?'Sortownia':label(named.at(-1))):'Nadanie'
+ const firstTitle=manual?'Nadanie':named.length?label(named.at(-1)):'Nadanie'
  const firstLine=firstTitle+' – '+(from||(!p.country?'brak danych':''))+(p.country?(from?' · ':'')+(p.country==='Mainland China'?'Chiny':p.country):'')+(from&&!start?' (poza mapą)':'')
  const lastTitle=stageAt(named[0])
  const lastPlace=points[0]&&scanCity(named[0])===points[0]?points[0][0]:named.length?locationOf(named[0]):''
@@ -297,3 +296,40 @@ function locate(form){
 }
 $('locate').onclick=()=>locate(false)
 $('near').onclick=()=>locate(true)
+
+function showVehicle(xy,boxes){
+ const icon=$('vehicle'),note=$('estimate')
+ icon.hidden=true
+ note.textContent=''
+ cv.title=''
+ const row=p?.rows?.find(isStage),origin=points[0]||start
+ if(!row||!origin||!dest)return
+ const status=label(row)
+ const flight=status==='Opuszczenie kraju nadania'
+ const waiting=status==='Oczekiwanie na lot'
+ const van=/^(Wyjazd z sortowni|Departed from (?:local )?(?:sorting|distribution) cent(?:er|re)|Out for delivery|Wydan[aoey] do doręczenia|Przekazan[aoey] do doręczenia|W doręczeniu|W drodze do doręczenia|Przesyłka (?:wydana|przekazana) do doręczenia)(?:$|[ .,:–-])/i.test(status)
+ if(!flight&&!waiting&&!van)return
+ const [a,b]=xy(origin),[u,v]=xy(dest)
+ const bend=Math.min(h*.22,Math.abs(a-u)*.3)
+ const hours=Math.max(0,(Date.now()-row.t)/3600000)||0
+ const t=flight?Math.min(.75,hours/15,hours/20+.15):0
+ const cx=a+(u-a)*t,cy=b+(v-b)*t-2*bend*t*(1-t)
+ const size=w<600?40:54
+ if(cx<0||cx>w||cy<0||cy>h)return
+ const dx=u<a?-1:1
+ const positions=flight?[[0,-13],[0,-39],[0,38],[-42,-25],[42,-25]]:[[dx*36,-24],[-dx*36,-24],[dx*40,25],[-dx*40,25],[0,-44],[0,45],[dx*65,0],[-dx*65,0]]
+ for(const radius of [54,76,98,120,145])for(let i=0;i<16;i++){const angle=i*Math.PI/8;positions.push([dx*radius*Math.cos(angle),-radius*Math.sin(angle)])}
+ if(flight)positions.sort((a,b)=>Math.abs(a[0])*5+Math.abs(a[1])-Math.abs(b[0])*5-Math.abs(b[1]))
+ const avoid=[...boxes,[w-68,6,68,235],[0,h-94,260,94],...[origin,dest,start].filter(Boolean).map(c=>{const [i,j]=xy(c);return [i-11,j-11,22,22]})]
+ for(const [ox,oy] of positions){
+  const l=cx+ox-size/2,k=cy+oy-size/2
+  if(l<1||k<4||l+size>w||k+size>h||avoid.some(([i,j,L,H=56])=>l+size-3>i&&l+3<i+L&&k+size-4>j&&k+1<j+H))continue
+  icon.className=van?'van':flight?'jet flying':'jet'
+  Object.assign(icon.style,{left:l+'px',top:k+'px',width:size+'px',height:size+'px',transform:u>a?'scaleX(-1)':'none'})
+  icon.hidden=false
+  note.textContent=flight?'Pozycja szacunkowa · czekamy na kolejny skan':waiting?'Oczekiwanie na lot':'Transport drogowy · symbol etapu'
+  cv.title=flight?'Orientacyjny przebieg transportu – oczekiwanie na aktualizację':note.textContent
+  break
+ }
+}
+setInterval(()=>{if(!document.hidden&&p?.rows?.find(isStage)&&label(p.rows.find(isStage))==='Opuszczenie kraju nadania')draw()},60000)

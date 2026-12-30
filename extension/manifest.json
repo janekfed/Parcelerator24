@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AliGeoTracker",
-  "version": "1.8.0",
+  "version": "1.11.0",
   "description": "Mapa przesy\u0142ek i historia podr\u00f3\u017cy",
   "permissions": [
     "storage",

@@ -1,4 +1,4 @@
-# Prywatność w AliGeoTracker 1.8
+# Prywatność w AliGeoTracker 1.11
 
 ## Dane zapisane lokalnie
 
