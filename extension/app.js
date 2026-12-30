@@ -25,7 +25,7 @@ const departureStages=new Set([
 function stageAt(r){
  if(!r)return ''
  // Only use a departure status for the latest named scan of the same leg.
- const latest=p.rows.find(isStage)
+ const latest=currentStage(p)
  if(latest?.i===r.i && p.rows.find(e=>isStage(e)&&locationOf(e))===r &&
     departureStages.has(label(latest)))return label(latest)
  return label(r)
@@ -159,41 +159,55 @@ function confirmSaved(id){
 function show(){
  if(!Object.hasOwn(list,n))n=Object.keys(list)[0]||''
  p=list[n]
+ if(p)p.rows.sort(historyOrder)
  $('details').hidden=!p;$('empty').hidden=!!p
  if(!p){points=[];start=dest=null;fit();return}
  zone=Intl.DateTimeFormat().resolvedOptions().timeZone
  $('zone').textContent='Czas przeglądarki · '+zone
- const pairs=links(n,p)
+ const pairs=[...links(n,p),...(p.extraPairs||[])]
  $('pick').replaceChildren(...Object.entries(list).map(([id,a])=>new Option(a.name+' · '+id,id)))
  $('pick').value=n
  $('photo').src=p.photo||'icon.png';$('name').textContent=p.name;$('num').textContent=n
- $('status').textContent=p.rows.some(isStage)?label(p.rows.find(isStage)):'Oczekiwanie na dane'
+ $('status').textContent=summary(p)
  $('alias').textContent=p.alias&&p.alias!==n?'Powiązany numer · '+p.alias:''
  $('del').hidden=$('edit').hidden=!n
  $('sync').disabled=loading.has(n);$('sync').textContent=loading.has(n)?'Pobieranie…':'↻ Odśwież'
  if(savedId!==n)$('saved').textContent=''
- $('report').textContent=loading.has(n)?'Sprawdzam: '+pairs.map(([i])=>carriers[i][0]).join(' + '):!p.checked?'Brak zakończonego odczytu.':fmt(p.checked)+' · '+pairs.map(([id],j)=>carriers[id][0]+': '+(p.count?.[j]||(id===0&&autoCN(n,p)?'brak nowych danych':'brak odczytu'))).join(' · ')
- $('sources').replaceChildren()
- for(const [i,id] of pairs){
- let a=document.createElement('a');a.textContent=carriers[i][0]+' ↗';a.href=i===2?'https://inpost.pl/sledzenie-przesylek?number='+id:address(id,i);a.target='_blank';$('sources').append(a,'　')}
+ const {visible,additional}=timeline(p.rows)
+ $('report').textContent=loading.has(n)?'Sprawdzam przesyłkę…':p.checked?'Sprawdzono · '+fmt(p.checked):'Oczekiwanie na odczyt'
+ if($('shop').checked&&p.shopReport)$('report').textContent+=' · AliExpress: '+p.shopReport
+ const sources=$('sources')
+ sources.replaceChildren()
+ pairs.forEach(([i,id],j)=>{
+  const a=document.createElement('a')
+  a.textContent=(i===15?'17TRACK':carriers[i][0])+(id!==n?' · '+id:'')+' ↗ · '+(p.count?.[j]?'zdarzenia: '+p.count[j]:p.outcomes?.[j]||'brak odczytu')
+  a.href=i===2?'https://inpost.pl/sledzenie-przesylek?number='+id:address(id,i)
+  a.target='_blank'
+  sources.append(a)
+ })
+ for(const r of additional){
+  const detail=document.createElement('small')
+  detail.textContent=fmt(r.t)+' · '+(r.i===15?'17TRACK':carriers[r.i][0])+' · '+label(r)
+  sources.append(detail)
+ }
  $('events').replaceChildren();points=[];dest=find(p.dest)
  manual=!!p.origin;start=manual?find(p.origin):null
  $('info').textContent=!dest?'Nie rozpoznano miasta docelowego – '+p.dest:manual&&!start?'Miejsce nadania poza mapą – '+p.origin:''
- for(let r of p.rows){
+ for(let r of visible){
  let place=locationOf(r),c=scanCity(r);if(c&&isStage(r))points.push(c)
  let item=document.createElement('div'),b=document.createElement('b')
- b.textContent=fmt(r.t)+' · '+carriers[r.i][0]
+ b.textContent=fmt(r.t)+' · '+(r.i==='ali'?'AliExpress':carriers[r.i][0])
  item.append(b,label(r)+(place?' · '+place:''));$('events').append(item)
  if(c&&isStage(r))item.onclick=()=>{x=c[2];y=c[3];z=Math.max(100,z);draw()}
  }
- const named=p.rows.filter(r=>isStage(r)&&locationOf(r))
+ const named=visible.filter(r=>isStage(r)&&locationOf(r))
  manual=!!p.origin
  const from=p.origin||locationOf(named.at(-1)||{s:''})
  start=manual?find(from):named.length?scanCity(named.at(-1)):null
  restore()
 }
 window.addEventListener('focus',()=>{if(p&&zone!==Intl.DateTimeFormat().resolvedOptions().timeZone)show()})
-async function load(){let data=await db.get(null);list=data.list||{};n=n||data.selected||'';$('alerts').checked=data.alerts!==false;setIntervalUI(data.interval||60);show()}
+async function load(){let data=await db.get(null);list=data.list||{};$('shop').checked=!!data.shop;n=n||data.selected||'';$('alerts').checked=data.alerts!==false;setIntervalUI(data.interval||60);show()}
 $('pick').onchange=e=>{n=e.target.value;db.set({selected:n});show()}
 async function sync(id){
  loading.add(id);show()
@@ -319,9 +333,9 @@ document.querySelector('form').onsubmit=async e=>{
  const model={route,other,second,countryFilter:$('countryFilter').value,localOnly:$('localOnly').checked}
  const old=list[id]
  const changed=old&&JSON.stringify(links(id,old))!==JSON.stringify(links(id,model))
- const keep=old?.rows.filter(r=>links(id,model).some(([i,num])=>i===r.i&&links(id,old).some(([j,num2])=>j===i&&num===num2)))||[]
+ const keep=old?.rows.filter(r=>r.i==='ali'||links(id,model).some(([i,num])=>i===r.i&&links(id,old).some(([j,num2])=>j===i&&num===num2)))||[]
  if(changed&&keep.length<old.rows.length&&!confirm('Usunąć skany odłączonego źródła? Pozostała historia zostanie zachowana.'))return
- list[id]={rows:[],...(changed?{rows:keep}:old),...model,origin:$('origin').value.trim(),name:$('title').value.trim()||id,dest:$('dest').value.trim(),photo};n=id
+ list[id]={rows:[],...(changed?{rows:keep,extraPairs:[],shopReport:'',alias:'',checked:0}:old),...model,origin:$('origin').value.trim(),name:$('title').value.trim()||id,dest:$('dest').value.trim(),photo};n=id
  try{await db.set({list,selected:n})}catch{await load();alert('Nie udało się zapisać paczki. Sprawdź wolne miejsce w profilu przeglądarki.');return}
  $('form').close();confirmSaved(id);sync(id)
 }
@@ -408,7 +422,7 @@ function showVehicle(xy,boxes){
  icon.hidden=true
  note.textContent=''
  cv.title=''
- const row=p?.rows?.find(isStage),origin=points[0]||start
+ const row=currentStage(p),origin=points[0]||start
  if(!row||!origin||!dest)return
  const status=label(row)
  const flight=status==='Opuszczenie kraju nadania'
@@ -438,4 +452,20 @@ function showVehicle(xy,boxes){
   break
  }
 }
-setInterval(()=>{if(!document.hidden&&p?.rows?.find(isStage)&&label(p.rows.find(isStage))==='Opuszczenie kraju nadania')draw()},60000)
+setInterval(()=>{if(!document.hidden&&currentStage(p)&&label(currentStage(p))==='Opuszczenie kraju nadania')draw()},60000)
+
+$('shop').onchange=async()=>{
+ const input=$('shop'),origins=['https://*.aliexpress.com/*']
+ input.disabled=true
+ try{
+  const requested=input.checked
+  const enabled=requested&&await chrome.permissions.request({origins})
+  await db.set({shop:enabled})
+  if(!enabled)await chrome.permissions.remove({origins})
+  input.checked=enabled
+  $('shopHelp').textContent=requested&&!enabled?'Brak zgody na dostęp do AliExpress. Sprawdzanie sklepu jest wyłączone.':''
+  input.disabled=false
+  if(enabled)for(const id of Object.keys(list))if(input.checked&&list[id]&&!delivered(list[id])&&links(id,list[id]).some(([i])=>i===0))await sync(id)
+ }catch{input.checked=!!(await db.get('shop')).shop;$('shopHelp').textContent='Nie udało się zmienić dostępu do AliExpress.'}
+ finally{input.disabled=false}
+}

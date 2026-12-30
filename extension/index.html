@@ -1,11 +1,11 @@
 <!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Parcelerator24™</title><link rel="stylesheet" href="style.css">
-<header><img src="icon.png" width="43"><strong>Parcelerator<span style="color:#ffb94e">24</span><sup style="color:#b9c5d3;font-size:.55em">™</sup></strong><button id="add">＋ Dodaj paczkę</button><button id="settings" title="Ustawienia">⚙</button></header>
-<main><aside><div id="empty"><img src="icon.png" width="72"><h2>Twoje przesyłki</h2><p>Dodaj numer, żeby zobaczyć trasę i historię paczki.</p><button id="first">＋ Dodaj paczkę</button></div><div id="details" hidden>
+<header><img src="icon.png" width="43"><strong>Parcelerator<span style="color:#ffb94e">24</span><sup style="color:#b9c5d3;font-size:.55em">™</sup></strong><label id="shopToggle" title="Sprawdzaj ostatnie zamówienia w zalogowanym profilu dla wszystkich paczek z Cainiao">Sprawdzaj wysyłkę w AliExpress<input type="checkbox" role="switch" id="shop"></label><button id="add">＋ Dodaj paczkę</button><button id="settings" title="Ustawienia">⚙</button></header>
+<main><aside><small id="shopHelp" role="status"></small><div id="empty"><img src="icon.png" width="72"><h2>Twoje przesyłki</h2><p>Dodaj numer, żeby zobaczyć trasę i historię paczki.</p><button id="first">＋ Dodaj paczkę</button></div><div id="details" hidden>
 <select id="pick" aria-label="Paczki"></select>
 <div id="card"><img id="photo" src="icon.png"><div><h2 id="name"></h2><code id="num"></code><small id="alias"></small><p id="status"></p></div></div>
 <div id="info"></div>
 <div class="line"><button id="sync">↻ Odśwież</button><button id="edit">Edytuj</button><button id="del" title="Usuń paczkę">Usuń</button></div>
-<small id="saved" role="status"></small><p id="report"></p><div id="sources"></div>
+<small id="saved" role="status"></small><p id="report"></p><details id="sourceBox"><summary>Źródła i szczegóły</summary><div id="sources"></div></details>
 <h3>Historia przesyłki</h3><small id="zone"></small><section id="events"></section>
 </div></aside>
 <article><canvas></canvas><div id="vehicle" hidden></div><div id="controls"><button id="plus">+</button><button id="minus">−</button><button id="fit" title="Pokaż całą trasę">⛶</button><button id="locate" title="Moja lokalizacja" aria-label="Moja lokalizacja">⌖</button></div><div id="gps" role="status" hidden></div><div id="legend">┄┄ &nbsp; Trasa orientacyjna<span id="estimate"></span></div><small id="credit">Natural Earth · <a href="https://www.geonames.org/" target="_blank">GeoNames</a> CC BY 4.0</small></article></main>

@@ -1,4 +1,12 @@
-Parcelerator24™ 2.3 • Edge / Chrome na komputerze
+Parcelerator24™ 2.7 • Edge / Chrome na komputerze
+2.7 – Przełącznik AliExpress jest w nagłówku. W sekcji „Źródła i szczegóły” znajdziesz wyniki poszczególnych odczytów i dodatkowe rejestracje. Historia grupuje rejestracje tej samej paczki.
+2.6 – Automatyczne źródła i diagnostyka
+• Dla tras międzynarodowych w trybie automatycznym, gdy brakuje skanów, numer może trafić dodatkowo do 17TRACK. Numer powiązany odczytany z Cainiao jest sprawdzany u rozpoznanego przewoźnika lub w 17TRACK. Ręczny wybór drugiego źródła ma pierwszeństwo.
+• Opcjonalnie włącz „Sprawdzaj wysyłkę w AliExpress” w nagłówku i zaakceptuj dostęp do domeny sklepu. W profilu z aktywnym logowaniem aplikacja otwiera w tle listę zamówień i do 8 ostatnich rozpoznanych stron śledzenia, gdy brakuje skanów dla paczki z Cainiao. Adresy z identyfikatorami zamówień mogą pozostać w historii przeglądarki. Rozszerzenie dopasowuje widoczne numery lokalnie. Nie kopiuje ciasteczek ani hasła. Wyłączenie opcji cofa opcjonalny dostęp. Kliknięcie ikony na stronie śledzenia nadal pozwala na ręczny odczyt.
+• Obsługa eksperymentalna. Dostęp zależy od układu strony, języka, sesji i dostępności danych. Tryb lokalny oraz wyłączenie drugiego źródła ograniczają automatyczne wyszukiwanie. Kolejne próby odbywają się zgodnie z ustawionym harmonogramem, jeżeli jest włączony.
+
+2.5 – W obrębie jednej minuty skany transportowe widnieją nad zgłoszeniem wysyłki, a rejestracja danych DPD poniżej. Czasy źródłowe pozostają bez zmian.
+2.4 – DPD i deklaracja sprzedawcy są osobnymi zdarzeniami. Aby dodać deklarację, otwórz stronę śledzenia jednej zapisanej przesyłki na AliExpress i kliknij ikonę rozszerzenia. Tylko po kliknięciu rozszerzenie odczytuje widoczny tekst strony AliExpress. Sprawdza numer i datę wysyłki, zapamiętuje zdarzenie lokalnie. Data bez roku jest interpretowana w czasie lokalnym. Nie każdy układ strony jest obsługiwany.
 2.3 – Jednolity kolor napisu Parcelerator w nagłówku.
 2.2 – „Wklej zdjęcie” obsługuje również skopiowane pliki udostępnione przez przeglądarkę. Jeśli plik nie jest dostępny, użyj Ctrl+V albo wybierz go z dysku.
 2.1 – „Wklej zdjęcie” prosi przy pierwszym użyciu o opcjonalny dostęp do schowka. Ctrl+V działa również bez tej zgody. Zdjęcie pozostaje w profilu przeglądarki.

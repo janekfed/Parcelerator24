@@ -1,6 +1,10 @@
 const carriers=[
  ['Cainiao',190271],['DPD Polska'],['InPost Polska',100043],['DHL eCommerce PL',100226],['DHL Express',100001],['Poczta Polska / Pocztex',16081],['ORLEN Paczka',100675],['GLS Polska',101598],['UPS',100002],['FedEx',100003],['One by Allegro',100648],['Packeta',100132],['YunExpress',190008],['Yanwen',190012],['4PX',190094],['17TRACK – wykrywanie',0],['FedEx Polska',100261],['GLS Group',101109]]
 function detect(n){
+ if(/^(?:CNG|CNA|CNPL|CAINIAO|LP)[A-Z0-9]{7,30}$/.test(n))return 0
+ if(/^Y[A-Z]{1,2}\d{9,16}YW$|^[A-Z]{2}\d{9}YP$/.test(n))return 13
+ if(/^4PX[A-Z0-9]{6,}$/.test(n))return 14
+ if(/^JD0\d{15,20}$/.test(n))return 3
  for(const [re,id] of [[/^1Z[A-Z0-9]{16}$/,8],[/^YT\d{12,}$/,12],[/^4PX/,14],[/^Z\d{9,}$/,11],[/^\d{13}[A-Z]$/,1],[/^\d{24}$/,2],[/^[A-Z]{2}\d{9}PL$/,5],[/^LP\d{12,}$/,0],[/^\d{10}$/,4],[/^\d{11}$/,3],[/^\d{12}$/,9]])if(re.test(n))return id
  return 15
 }
@@ -47,6 +51,9 @@ function parseIn(data,n){
 
 const dict={'Leaving from departure country/region':'Oczekiwanie na lot','Export customs clearance complete':'Odprawa eksportowa zakończona','Export customs clearance started':'Rozpoczęto odprawę eksportową','Arrived at departure transport hub':'Dotarcie do terminala transportowego','Departed from sorting center':'Wyjazd z sortowni','Processing at sorting center':'Przetworzenie w sortowni','Received by logistics company':'Przekazano przewoźnikowi','Carrier update':'Aktualizacja przewoźnika','Departed from departure country/region':'Opuszczenie kraju nadania','Arrived at destination country/region':'Dotarła do kraju docelowego'}
 const label=r=>{let s=r.s.replace(/^\[.*?\]\s*/,'').trim();if(finalDelivery(s))return 'Doręczono'
+ if(registration(r))return "DPD zarejestrowało dane przesyłki"
+ if(preAdvice(r))return "Zarejestrowano dane przesyłki" 
+ if(/^(?:seller (?:has )?shipped (?:your |the )?(?:order|package|parcel)|shipment dispatched by seller)\.?$/i.test(s))return "Sprzedawca zgłosił wysyłkę"
  if(/^Out for delivery(?:$|[ .,:–-])/i.test(s))return 'Wydano do doręczenia'
  if(/^Departed from (?:local )?sorting cent(?:er|re)(?:$|[ .,:–-])/i.test(s))return 'Wyjazd z sortowni'
  if(/^Departed from (?:local )?distribution cent(?:er|re)(?:$|[ .,:–-])/i.test(s))return 'Wyjazd z centrum dystrybucyjnego'
@@ -67,6 +74,52 @@ function finalDelivery(text){
  return /^(?:(?:przesylka|paczka) (?:zostala )?(?:doreczona|dostarczona)(?: (?:odbiorcy|do odbiorcy|do adresata))?|(?:doreczono|dostarczono)(?: (?:przesylke|paczke))?(?: (?:odbiorcy|do odbiorcy|do adresata))?|(?:doreczenie|dostarczenie) (?:przesylki|paczki)(?: (?:odbiorcy|do odbiorcy))?|(?:przesylka |paczka )?odebrana przez (?:odbiorce|adresata)|(?:przesylka|paczka) odebrana z (?:paczkomatu|punktu odbioru)|(?:(?:your )?(?:package|parcel|shipment|item|order) (?:has been |was |is )?)?(?:successfully )?delivered(?: successfully| to (?:the )?(?:recipient|addressee|customer))?|delivery (?:successful|completed)|signed for by (?:the )?recipient)$/.test(plain)
 }
 function delivered(p){
- const latest=p?.rows?.find(isStage)
+ const latest=currentStage(p)
  return !!latest&&finalDelivery(label(latest))
+}
+
+function registration(r){
+ return r.i===1&&/^(zarejestrowano dane przesyłki|przesyłka jeszcze nie\s*nadana)/i.test(r.s.trim())
+}
+function preAdvice(r){
+ return registration(r)||/^(?:registered parcel data|parcel data registered|parcel not dispatched yet|shipment information received|information received|shipping info received|label created|shipping label created|pre[- ]?advice received|electronic notification received|zarejestrowano dane przesyłki|utworzono etykietę)(?:$|[ .,:;-])/i.test(r.s.trim())
+}
+function currentStage(p){
+ const rows=p?.rows||[]
+ return rows.find(r=>isStage(r)&&!preAdvice(r)&&r.i!=='ali')||
+ rows.find(r=>r.i==='ali')||rows.find(isStage)
+}
+function summary(p){
+ const row=currentStage(p)
+ if(!row)return 'Oczekiwanie na dane'
+ if(preAdvice(row)&&p.rows.some(registration))return 'DPD ma dane przesyłki · oczekiwanie na pierwszy skan'
+ return label(row)
+}
+
+// AliExpress gives only minutes. Keep original timestamps for display and deduplication.
+function historyOrder(a,b){
+ const minute=Math.floor(b.t/60000)-Math.floor(a.t/60000)
+ if(minute)return minute
+ const rank=r=>preAdvice(r)?0:r.i==='ali'||label(r)==='Sprzedawca zgłosił wysyłkę'?1:2
+ return rank(b)-rank(a)||b.t-a.t
+}
+
+function associatedNumber(text,n){
+ const re=/(?:latest tracking number|last[- ]mile tracking number|local tracking number|delivery tracking number|powiązany numer|lokalny numer śledzenia|ostatni numer śledzenia)\s*[:：]\s*([a-z0-9]{6,35})\b/gi
+ const ids=[...new Set(Array.from(text.matchAll(re),m=>m[1].toUpperCase()).filter(x=>x!==n&&/\d/.test(x)))]
+ return ids.length===1?ids[0]:undefined
+}
+function extraPairs(n,p,base,alias){
+ if(p.localOnly||p.countryFilter||p.other!==''&&p.other!=null||!base.some(([i])=>i===0))return []
+ if(!alias||alias===n||!(/^[A-Z0-9]{6,35}$/.test(alias)&&/\d/.test(alias)))return []
+ return [[detect(alias),alias]].filter(([i,num])=>!base.some(([j,id])=>i===j&&num===id))
+}
+
+function timeline(rows){
+ const sorted=[...rows].sort(historyOrder)
+ const registrations=sorted.filter(preAdvice)
+ const direct=registrations.filter(r=>r.i!==15)
+ const first=(direct.length?direct:registrations).at(-1)
+ const visible=sorted.filter(r=>!preAdvice(r)||r===first)
+ return {visible,additional:registrations.filter(r=>r!==first)}
 }

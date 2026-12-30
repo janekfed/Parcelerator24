@@ -28,3 +28,12 @@ test('17TRACK odrzuca przykładową historię', () => {
   assert.equal(api.parse17('TestNumber00017\n'+t,'TEST01',15).length,0)
 })
 
+test('Dwie rejestracje DPD i angielski wpis 17TRACK nie wypierają zgłoszenia sprzedawcy',()=>{
+ const rows=[{i:1,s:'Zarejestrowano dane przesyłki',t:480000},{i:15,s:'Registered parcel data, parcel not dispatched yet',t:0},{i:'ali',s:'Sprzedawca zgłosił wysyłkę',t:0},{i:1,s:'Zarejestrowano dane przesyłki',t:1000}]
+ assert.equal(api.summary({rows}),rows[2].s)
+ const {visible,additional}=api.timeline(rows)
+ assert.deepEqual(Array.from(visible),[rows[2],rows[3]])
+ assert.equal(additional.length,2)
+ assert.equal(rows.length,4)
+ assert.equal(api.summary({rows:[rows[1]]}),'Zarejestrowano dane przesyłki')
+})
