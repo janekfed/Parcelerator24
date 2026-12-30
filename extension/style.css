@@ -5,7 +5,7 @@
 #preview{width:54px;height:54px;border-radius:10px;background:white}
 #paste{color:var(--mint);border-color:#277e70} #hint{display:block;min-height:20px}
 button:disabled{opacity:.55}
-#empty{text-align:center;padding:40px 10px}#first{color:var(--mint)}#info{white-space:pre-line;font-size:14px;overflow-wrap:anywhere}#form{max-height:92vh;overflow:auto}#form input,#form select{margin-bottom:4px;padding:8px}#guess{color:var(--mint)}#form label{margin-top:7px}#form form>div{margin-top:8px}#sources a{display:inline-block}
+#empty{text-align:center;padding:40px 10px}#first{color:var(--mint)}#info{white-space:pre-line;font-size:14px;overflow-wrap:anywhere}#form{max-height:92vh;overflow:auto}#interval{margin:7px 0 0}#prefs p{font-size:14px}#prefs{max-height:90vh;overflow:auto}#form input,#form select{margin-bottom:4px;padding:8px}#guess{color:var(--mint)}#form label{margin-top:7px}#form form>div{margin-top:8px}#sources a{display:inline-block}
 #ali{margin-top:7px;padding:5px 9px;color:var(--mint);font-size:13px}
 #locate,#near{color:#77beff}#gps{position:absolute;top:15px;left:12px;padding:10px;background:#0b1c2f;color:#90c7ff;border:1px solid #4774a5;border-radius:10px;max-width:65%;cursor:pointer}#near{padding:5px;font-size:13px}#distance{display:block}
 #saved{display:block;color:#78d5bf;margin-top:12px}#only{font-size:13px}
@@ -23,3 +23,5 @@ button:disabled{opacity:.55}
 #alias{display:block;color:#9eb4c9;font-size:12px;margin-top:3px}
 #status{width:fit-content}
 #alias:empty,#info:empty,#saved:empty{display:none}
+
+#frequency{margin-top:16px}#frequency label{font-size:14px;color:#becfe2}

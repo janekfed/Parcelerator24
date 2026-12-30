@@ -71,31 +71,65 @@ async function source([i,n]){
  return read(n,i)
 }
 const busy=new Set()
-async function update(n){
+async function notifyParcel(n,p,latest){
+ await chrome.notifications.create('parcel:'+n,{type:'basic',iconUrl:transportIcon(latest),title:p.name,message:label(latest)})
+}
+async function update(n,automatic=false){
  if(!/^[A-Z0-9]{6,35}$/.test(n)||busy.has(n))return
  busy.add(n)
  try{
  const before=(await db.get('list')).list?.[n]
  if(!before)return
+ const key='deliveryPending:'+n
+ if(automatic&&delivered(before)){
+  const latest=before.rows.find(isStage)
+  if((await db.get(key))[key]===latest.t){
+   await notifyParcel(n,before,latest)
+   await db.remove(key)
+  }
+  return
+ }
  const pairs=links(n,before)
  const results=await Promise.all(pairs.map(pair=>source(pair).catch(()=>({rows:[]}))))
  const {list={},alerts}=await db.get(['list','alerts']),p=list[n]
  if(!p||JSON.stringify(links(n,p))!==JSON.stringify(pairs))return
  if(autoCN(n,p))p.cnAttempt=Date.now()
- let last=p.rows.find(isStage)?.t||0
+ const previous=p.rows.find(isStage)
  let all=[...p.rows,...results.flatMap(r=>r.rows)]
  p.rows=[...new Map(all.map(r=>[[r.i,r.t,r.s].join('|'),r])).values()].sort((a,b)=>b.t-a.t)
  p.country=results.find(r=>r.country)?.country||p.country
  p.alias=results.find(r=>r.alias)?.alias||p.alias;p.count=results.map(r=>r.rows.length);p.checked=Date.now()
- await db.set({list})
  const latest=p.rows.find(isStage)
- if(alerts&&last&&latest?.t>last)chrome.notifications.create('parcel:'+n,{type:'basic',iconUrl:transportIcon(latest),title:p.name,message:label(latest)})
+ const changed=alerts&&previous&&latest?.t>previous.t&&label(latest)!==label(previous)
+ const finalNotice=changed&&delivered(p)
+ await db.set(finalNotice?{list,[key]:latest.t}:{list})
+ if(changed)await notifyParcel(n,p,latest)
+ if(finalNotice)await db.remove(key)
  }finally{busy.delete(n)}
 }
 let queue=Promise.resolve()
-function run(n){return queue=queue.then(()=>update(n)).catch(console.error)}
+function run(n,automatic=false){return queue=queue.then(()=>update(n,automatic)).catch(console.error)}
 chrome.runtime.onMessage.addListener(({n},sender,reply)=>{run(n).then(()=>reply(true));return true})
-chrome.alarms.onAlarm.addListener(async()=>{for(const n of Object.keys((await db.get('list')).list||{})){if(!(await db.get('auto')).auto)break;await run(n)}})
-async function schedule(){if((await db.get('auto')).auto)await chrome.alarms.create('sync',{periodInMinutes:360});else await chrome.alarms.clear('sync')}
+chrome.alarms.onAlarm.addListener(async alarm=>{
+ if(alarm.name!=='sync')return
+ const saved=await db.get(null)
+ for(const [n,p] of Object.entries(saved.list||{})){
+  if(delivered(p)&&!saved['deliveryPending:'+n])continue
+  if(!(await db.get('alerts')).alerts)break
+  await run(n,true)
+ }
+})
+let scheduling=Promise.resolve()
+function schedule(){
+ scheduling=scheduling.then(async()=>{
+  const {alerts,interval}=await db.get(['alerts','interval'])
+  if(!alerts)return chrome.alarms.clear('sync')
+  const periodInMinutes=[15,60,180,360].includes(interval)?interval:360
+  const existing=await chrome.alarms.get('sync')
+  if(existing?.periodInMinutes!==periodInMinutes)await chrome.alarms.create('sync',{periodInMinutes})
+ }).catch(console.error)
+ return scheduling
+}
 chrome.runtime.onStartup.addListener(schedule)
-chrome.storage.onChanged.addListener(c=>{if(c.auto)schedule()})
+chrome.runtime.onInstalled?.addListener(schedule)
+chrome.storage.onChanged.addListener((c,area)=>{if(area==='local'&&(c.alerts||c.interval))schedule()})

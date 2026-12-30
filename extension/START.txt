@@ -1,4 +1,4 @@
-AliGeoTracker 1.14 • Edge / Chrome na komputerze
+AliGeoTracker 1.16 • Edge / Chrome na komputerze
 1.14 – Krótszy panel przesyłki, powiązany numer pod głównym i krótkie potwierdzenie zapisu.
 1.13 – Kliknięcie powiadomienia pokazuje przesyłkę z ostatnio zapisanymi danymi. Rozszerzenie przywraca istniejącą kartę lub otwiera nową.
 1.12 – Powiadomienia pokazują busik lub samolot zgodnie z etapem na mapie. Pozostałe etapy zachowują logo.
@@ -22,7 +22,7 @@ Dodaj paczkę
 
 Dostęp i ograniczenia
 Cainiao i DPD Polska korzystają z global.cainiao.com i tracktrace.dpd.com.pl. InPost Polska korzysta z publicznego API api-shipx-pl.easypack24.net. Pozostałe źródła korzystają z widocznej historii t.17track.net. Numer trafia do wskazanych źródeł. Dla źródeł internetowych rozszerzenie otwiera tymczasowe karty i odczytuje widoczny tekst w bieżącym profilu. Adresy mogą pozostać w historii przeglądarki. Nazwy, zdjęcia i historia są przechowywane lokalnie. Brak konta lub klucza API.
-Odczyt jest eksperymentalny. Zmiana układu strony, brak danych, ograniczenia operatora, weryfikacja lub nietypowy format daty mogą uniemożliwić odczyt. Obsługa 17TRACK wymaga widocznej historii ze strefą przy zdarzeniach. Powtórzone zdarzenia są łączone w obrębie źródła. Nieudana próba nie kasuje historii. Automatyczne odświeżanie co 6 godzin i powiadomienia są opcjonalne, działają przy uruchomionej przeglądarce. Po doręczeniu usuń paczkę, aby zatrzymać odpytywanie.
+Odczyt jest eksperymentalny. Zmiana układu strony, brak danych, ograniczenia operatora, weryfikacja lub nietypowy format daty mogą uniemożliwić odczyt. Obsługa 17TRACK wymaga widocznej historii ze strefą przy zdarzeniach. Powtórzone zdarzenia są łączone w obrębie źródła. Nieudana próba nie kasuje historii. Zaznacz „Powiadamiaj o zmianie statusu przesyłki” i wybierz sprawdzanie co 15 minut, godzinę, 3 lub 6 godzin. Po aktualizacji decyduje dotychczasowe ustawienie powiadomień. Domyślny odstęp wynosi 6 godzin. Przeglądarka musi działać. Po rozpoznaniu doręczenia sprawdzanie tej paczki kończy się automatycznie. Historia i ręczne odświeżanie pozostają dostępne.
 Mapa offline: Natural Earth via GeoPandas, public domain. Miasta: GeoNames via geonamescache, https://www.geonames.org/ CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ – wybrane pola i zaokrąglone współrzędne.
 
 Mapa – szerszy kadr po otwarciu oraz po kliknięciu ⛶. Changdong Town w skanie Cainiao to przypuszczalne dopasowanie do miejscowości w Jiangxi (Wikidata Q14474982, CC0). Żółte kropki na odcinku trasy wskazują niepotwierdzone dopasowanie. Zapisane skany zostaną przeliczone po otwarciu.

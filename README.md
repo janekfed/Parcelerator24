@@ -1,6 +1,6 @@
 # AliGeoTracker
 
-**Jedna mapa dla międzynarodowego i krajowego etapu przesyłki.** Rozszerzenie do Edge i Chrome na komputerze, z polskim interfejsem. Wersja testowa 1.14.0.
+**Jedna mapa dla międzynarodowego i krajowego etapu przesyłki.** Rozszerzenie do Edge i Chrome na komputerze, z polskim interfejsem. Wersja testowa 1.16.0.
 
 ![Mapa podróży z Guangzhou przez Szanghaj do Krakowa](docs/mapa.png)
 
@@ -14,7 +14,7 @@ Chciałem móc otworzyć jedną mapę świata i od razu zobaczyć, **skąd paczk
 
 Historia łączy wpisy obu przewoźników i przelicza godziny na strefę czasową przeglądarki. Na mapie widać, jak zmienia się etap podróży. Przykładowo po wyjeździe z sortowni mogą pojawić się kolejno statusy „Dotarcie do terminala transportowego”, „Rozpoczęto odprawę eksportową”, „Odprawa eksportowa zakończona” i „Oczekiwanie na lot”.
 
-W wersji 1.14 powiązany numer znajdziesz pod głównym numerem paczki. Krótszy panel zostawia więcej miejsca na historię. Potwierdzenie zapisu znika po czterech sekundach.
+Powiązany numer znajdziesz pod głównym numerem paczki. Krótszy panel zostawia więcej miejsca na historię. Potwierdzenie zapisu znika po czterech sekundach.
 
 Busik oznacza transport drogowy. Po wpisie „Opuszczenie kraju nadania” samolot pokazuje orientacyjny postęp na podstawie czasu od skanu. Po 12 godzinach zatrzymuje się na 75% trasy i czeka na kolejny status. Ikony nie pokazują lokalizacji GPS.
 
@@ -24,7 +24,7 @@ Powiadomienia korzystają z tych samych tłumaczeń co historia. Busik i samolot
 
 ### Czy mogę zainstalować AliGeoTracker na telefonie?
 
-Wersja 1.14 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
+Wersja 1.16 jest przeznaczona do Edge i Chrome na komputerach. Nie wydaliśmy aplikacji na Androida ani iPhone’a. Wąski widok na zrzucie ekranu pokazuje zmniejszone okno przeglądarki. Lista paczek pozostaje w profilu komputera.
 
 Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, otwórz stronę przewoźnika lub [Cainiao](https://global.cainiao.com/), wklej numer i wybierz **Track**. Stronę możesz dodać do ekranu głównego z menu przeglądarki. Ten skrót otwiera stronę śledzenia przewoźnika.
 
@@ -32,9 +32,9 @@ Na telefonie możesz sprawdzić sam status paczki. Skopiuj numer z zamówienia, 
 
 ### 1. Pobierz i rozpakuj
 
-**[Pobierz AliGeoTracker 1.14 w pliku ZIP](https://github.com/janekfed/AliGeoTracker/raw/refs/heads/main/downloads/AliGeoTracker_v1.14.zip)**
+**[Pobierz AliGeoTracker 1.16 w pliku ZIP](https://github.com/janekfed/AliGeoTracker/raw/refs/heads/main/downloads/AliGeoTracker_v1.16.zip)**
 
-1. W Windows otwórz folder **Pobrane**. Kliknij prawym przyciskiem myszy plik **AliGeoTracker_v1.14.zip**.
+1. W Windows otwórz folder **Pobrane**. Kliknij prawym przyciskiem myszy plik **AliGeoTracker_v1.16.zip**.
 2. Wybierz **Wyodrębnij wszystkie…**, wskaż stałe miejsce, np. **Dokumenty**, i kliknij **Wyodrębnij**.
 3. Otwórz wypakowany folder **AliGeoTracker**. Jeśli widzisz w nim pliki **manifest.json**, **app.js** i **icon.png**, to właśnie ten folder wybierzesz w przeglądarce. Windows może ukrywać końcówki nazw plików.
 
@@ -82,7 +82,12 @@ Wpisz numer przesyłki, nazwę i miasto docelowe. Sprawdź sugerowanego przewoź
 - Wklej zdjęcie produktu skrótem **Ctrl+V** albo wybierz plik.
 - Pozostaw tymczasowe karty przewoźników w tle do zakończenia odczytu.
 - Kliknij zdarzenie z rozpoznanym miastem, by przybliżyć mapę. Daty uwzględniają strefę czasową przeglądarki.
-- W ustawieniach możesz włączyć powiadomienia i sprawdzanie co sześć godzin, gdy przeglądarka działa.
+
+### Powiadomienia i automatyczne sprawdzanie
+
+W ustawieniach zaznacz **Powiadamiaj o zmianie statusu przesyłki**. Wybierz odstęp między sprawdzeniami – 15 minut, godzinę, 3 lub 6 godzin. Odznaczenie pola wyłącza sprawdzanie w tle i powiadomienia. Przycisk „Odśwież” pozostaje dostępny. Po aktualizacji sprawdzanie w tle jest włączone, jeśli wcześniej były włączone powiadomienia. Po rozpoznaniu doręczenia rozszerzenie przestaje automatycznie sprawdzać tę paczkę. Przesyłki gotowe do odbioru nadal są monitorowane.
+
+![Ustawienia powiadomień](docs/ustawienia.png)
 
 [Widok historii w wąskim oknie](docs/historia.png) · [Instrukcja szczegółowa](extension/START.txt) · [Prywatność i uprawnienia](PRIVACY.md)
 

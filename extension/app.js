@@ -161,7 +161,7 @@ function show(){
  restore()
 }
 window.addEventListener('focus',()=>{if(p&&zone!==Intl.DateTimeFormat().resolvedOptions().timeZone)show()})
-async function load(){let data=await db.get(null);list=data.list||{};n=n||data.selected||'';for(const k of ['alerts','auto'])$(k).checked=!!data[k];show()}
+async function load(){let data=await db.get(null);list=data.list||{};n=n||data.selected||'';$('alerts').checked=!!data.alerts;setIntervalUI(data.interval||360);show()}
 $('pick').onchange=e=>{n=e.target.value;db.set({selected:n});show()}
 async function sync(id){
  loading.add(id);show()
@@ -244,7 +244,17 @@ document.querySelector('form').onsubmit=async e=>{
 }
 $('del').onclick=async()=>{if(confirm('Usunąć paczkę i historię?')){localStorage.removeItem('view:'+n);delete list[n];n='';await db.set({list,selected:''});show()}}
 $('settings').onclick=()=>$('prefs').showModal()
-for(let k of ['alerts','auto'])$(k).onchange=e=>db.set({[k]:e.target.checked})
+function setIntervalUI(minutes){
+ $('interval').value=String(minutes)
+ const enabled=$('alerts').checked
+ $('frequency').hidden=!enabled
+ $('intervalHelp').textContent=enabled?'Po doręczeniu paczki automatycznie kończymy jej sprawdzanie. Przeglądarka musi działać. Podczas sprawdzania mogą otwierać się karty w tle.':'Automatyczne sprawdzanie i powiadomienia są wyłączone. Status możesz sprawdzić przyciskiem „Odśwież”.'
+}
+$('alerts').onchange=$('interval').onchange=()=>{
+ const interval=Number($('interval').value)
+ setIntervalUI(interval)
+ return db.set({alerts:$('alerts').checked,interval})
+}
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 chrome.storage.onChanged.addListener(async(changes,area)=>{
  if(area!=='local')return
@@ -260,9 +270,9 @@ chrome.storage.onChanged.addListener(async(changes,area)=>{
 async function init(){
  await load()
  // One check for existing single-source records after upgrading.
- const ids=Object.keys(list).filter(id=>autoCN(id,list[id])&&!list[id].cnAttempt)
+ const ids=Object.keys(list).filter(id=>!delivered(list[id])&&autoCN(id,list[id])&&!list[id].cnAttempt)
  if(ids.includes(n))ids.unshift(...ids.splice(ids.indexOf(n),1))
- for(const id of ids)if(list[id]&&!list[id].cnAttempt)await sync(id)
+ for(const id of ids)if(list[id]&&!delivered(list[id])&&!list[id].cnAttempt)await sync(id)
 }
 init().catch(()=>alert('Nie udało się dokończyć odczytu. Otwórz ponownie rozszerzenie.'))
 

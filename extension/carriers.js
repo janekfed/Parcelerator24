@@ -42,7 +42,8 @@ function parseIn(data,n){
 }
 
 const dict={'Leaving from departure country/region':'Oczekiwanie na lot','Export customs clearance complete':'Odprawa eksportowa zakończona','Export customs clearance started':'Rozpoczęto odprawę eksportową','Arrived at departure transport hub':'Dotarcie do terminala transportowego','Departed from sorting center':'Wyjazd z sortowni','Processing at sorting center':'Przetworzenie w sortowni','Received by logistics company':'Przekazano przewoźnikowi','Carrier update':'Aktualizacja przewoźnika','Departed from departure country/region':'Opuszczenie kraju nadania','Arrived at destination country/region':'Dotarła do kraju docelowego'}
-const label=r=>{let s=r.s.replace(/^\[.*?\]\s*/,'').trim();if(/^Out for delivery(?:$|[ .,:–-])/i.test(s))return 'Wydano do doręczenia'
+const label=r=>{let s=r.s.replace(/^\[.*?\]\s*/,'').trim();if(finalDelivery(s))return 'Doręczono'
+ if(/^Out for delivery(?:$|[ .,:–-])/i.test(s))return 'Wydano do doręczenia'
  if(/^Departed from (?:local )?sorting cent(?:er|re)(?:$|[ .,:–-])/i.test(s))return 'Wyjazd z sortowni'
  if(/^Departed from (?:local )?distribution cent(?:er|re)(?:$|[ .,:–-])/i.test(s))return 'Wyjazd z centrum dystrybucyjnego'
  return dict[s]||s}
@@ -55,4 +56,13 @@ function transportIcon(row){
  const waiting=status==='Oczekiwanie na lot'
  const van=/^(Wyjazd z sortowni|Wyjazd z centrum dystrybucyjnego|Wydan[aoey] do doręczenia|Przekazan[aoey] do doręczenia|W doręczeniu|W drodze do doręczenia|Przesyłka (?:wydana|przekazana) do doręczenia)(?:$|[ .,:–-])/i.test(status)
  return flight||waiting?'jet.png':van?'van.png':'icon.png'
+}
+
+function finalDelivery(text){
+ const plain=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/\s+/g,' ').replace(/[.!]+$/,'').trim()
+ return /^(?:(?:przesylka|paczka) (?:zostala )?(?:doreczona|dostarczona)(?: (?:odbiorcy|do odbiorcy|do adresata))?|(?:doreczono|dostarczono)(?: (?:przesylke|paczke))?(?: (?:odbiorcy|do odbiorcy|do adresata))?|(?:doreczenie|dostarczenie) (?:przesylki|paczki)(?: (?:odbiorcy|do odbiorcy))?|(?:przesylka |paczka )?odebrana przez (?:odbiorce|adresata)|(?:przesylka|paczka) odebrana z (?:paczkomatu|punktu odbioru)|(?:(?:your )?(?:package|parcel|shipment|item|order) (?:has been |was |is )?)?(?:successfully )?delivered(?: successfully| to (?:the )?(?:recipient|addressee|customer))?|delivery (?:successful|completed)|signed for by (?:the )?recipient)$/.test(plain)
+}
+function delivered(p){
+ const latest=p?.rows?.find(isStage)
+ return !!latest&&finalDelivery(label(latest))
 }
