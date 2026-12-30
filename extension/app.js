@@ -1,5 +1,4 @@
 const $=id=>document.getElementById(id), db=chrome.storage.local
-const dict={'Leaving from departure country/region':'Oczekiwanie na lot','Export customs clearance complete':'Odprawa eksportowa zakończona','Export customs clearance started':'Rozpoczęto odprawę eksportową','Arrived at departure transport hub':'Dotarła do terminala transportowego','Departed from sorting center':'Wyjazd z sortowni','Processing at sorting center':'Przetwarzanie w sortowni','Received by logistics company':'Przekazano przewoźnikowi','Carrier update':'Aktualizacja przewoźnika','Departed from departure country/region':'Opuszczenie kraju nadania','Arrived at destination country/region':'Dotarła do kraju docelowego'}
 const fmt=t=>new Date(t).toLocaleString('pl-PL',{year:'numeric',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})
 const norm=s=>s.toLowerCase().trim().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const lookup=new Map()
@@ -11,7 +10,8 @@ const departureStages=new Set([
  'Dotarła do terminala transportowego',
  'Rozpoczęto odprawę eksportową',
  'Odprawa eksportowa zakończona',
- 'Oczekiwanie na lot'
+ 'Oczekiwanie na lot',
+ 'Opuszczenie kraju nadania'
 ])
 function stageAt(r){
  if(!r)return ''
@@ -33,7 +33,6 @@ function scanCity(r){
  return name&&find(name)
 }
 const locationOf=r=>r.place||r.s.match(/^\[([^\]]+)\]/)?.[1]||r.s.split(/, | - /).slice(0,-1).find(v=>find(v))||''
-const label=r=>{let s=r.s.replace(/^\[.*?\]\s*/,'');return dict[s]||s}
 let me,start,manual,zone
 let list={},n='',p,points=[],dest,loading=new Set()
 const cv=document.querySelector('canvas'),g=cv.getContext('2d')

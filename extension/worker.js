@@ -58,7 +58,7 @@ async function update(n){
  p.country=results.find(r=>r.country)?.country||p.country
  p.alias=results.find(r=>r.alias)?.alias||p.alias;p.count=results.map(r=>r.rows.length);p.checked=Date.now()
  await db.set({list})
- if(alerts&&last&&p.rows[0].t>last)chrome.notifications.create({type:'basic',iconUrl:'icon.png',title:p.name,message:p.rows[0].s})
+ if(alerts&&last&&p.rows[0].t>last)chrome.notifications.create({type:'basic',iconUrl:'icon.png',title:p.name,message:label(p.rows[0])})
  }finally{busy.delete(n)}
 }
 let queue=Promise.resolve()
