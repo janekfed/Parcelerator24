@@ -50,3 +50,12 @@ test('Sama etykieta w 17TRACK nie blokuje odczytu deklaracji ze sklepu',async()=
  await ctx.update(a)
  assert.equal(ctx.currentStage(data.list[a]).i,'ali')
 })
+test('Automatyczny odczyt AliExpress po pierwszym skanie i zgodność czasu',async()=>{
+ const {ctx,data}=setup()
+ data.list[a]=parcel()
+ data.list[a].rows=[{i:0,s:'Arrived at linehaul office',t:83000}]
+ ctx.shopPage=async url=>({value:url.includes('/order/')?['test']:{n:a,rows:[{i:'ali',s:'Paczka dotarła na lokalne lotnisko',t:60000}]}})
+ await ctx.update(a)
+ assert.equal(ctx.summary(data.list[a]),'Paczka dotarła na lokalne lotnisko')
+ assert.equal(data.list[a].rows.filter(r=>r.also===0).length,1)
+})

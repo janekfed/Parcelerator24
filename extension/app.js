@@ -43,6 +43,9 @@ function scanCity(r){
 const locationOf=r=>r.place||r.s.match(/^\[([^\]]+)\]/)?.[1]||r.s.split(/, | - | · /).find(v=>find(v))||''
 let me,start,manual,zone
 let list={},n='',p,points=[],dest,loading=new Set()
+const parcelArt=new Image()
+parcelArt.onload=()=>{if(p)draw()}
+parcelArt.src='parcel.png'
 const cv=document.querySelector('canvas'),g=cv.getContext('2d')
 let w,h,x,y,z
 function fit(){
@@ -94,9 +97,10 @@ function draw(){
  }
  $('legend').hidden=!(dest&&path.length)
  const occupied=[]
- function pin(c,caption,col){
+ function pin(c,caption,col,parcel=false){
+ const pad=parcel?44:0
  let [a,b]=xy(c);if(a<0||b<0||a>w||b>h)return;g.fillStyle=col;g.beginPath();g.arc(a,b,17,0,7);g.globalAlpha=.22;g.fill();g.globalAlpha=1;g.beginPath();g.arc(a,b,7,0,7);g.fill()
- g.font='bold 16px Segoe UI, sans-serif';const tw=g.measureText(cityTitle(c)).width;g.font='12px Segoe UI, sans-serif';let l=Math.min(w-12,Math.max(tw,g.measureText(caption).width,144,0)+24,300);g.font='bold 16px Segoe UI, sans-serif'
+ g.font='bold 16px Segoe UI, sans-serif';const tw=g.measureText(cityTitle(c)).width;g.font='12px Segoe UI, sans-serif';let l=Math.min(w-12,Math.max(tw,g.measureText(caption).width,144,0)+24+pad,300);g.font='bold 16px Segoe UI, sans-serif'
  const low=(c===start&&points[0]!==start)||c===changdong
  const sets=[[a-l/2,b-81],[a-l/2,b+25],[a-l-25,b-28],[a+25,b-28]]
  if(low)sets.reverse(),sets.unshift(sets.splice(2,1)[0])
@@ -108,10 +112,10 @@ function draw(){
  }
  occupied.push([u,v,l])
  g.strokeStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(a,b);g.lineTo(Math.max(u,Math.min(a,u+l)),Math.max(v,Math.min(b,v+56)));g.stroke()
- g.fillStyle='#071320f5';g.beginPath();g.roundRect(u,v,l,56,10);g.fill();g.fillStyle=col;g.fillText(cityTitle(c),u+12,v+23);g.font='12px Segoe UI, sans-serif';g.fillStyle='#c1d6e5';g.fillText(caption,u+12,v+42,l-24)
+ g.fillStyle='#071320f5';g.beginPath();g.roundRect(u,v,l,56,10);g.fill();if(parcel)drawParcelBadge(g,u+29,v+28);g.fillStyle=col;g.fillText(cityTitle(c),u+12+pad,v+23,l-24-pad);g.font='12px Segoe UI, sans-serif';g.fillStyle='#c1d6e5';g.fillText(caption,u+12+pad,v+42,l-24-pad)
  }
  if(start&&start!==dest)pin(start,manual&&start!==points[0]?'Nadanie · wpisane':mapStage(start,start!==points[0]),'#ffc660')
- if(dest)pin(dest,delivered(p)?'Doręczono':'Cel dostawy','#fff')
+ if(dest){const parcel=destinationParcel(p);pin(dest,parcel||'Cel dostawy',parcel?'#40efbd':'#fff',!!parcel)}
  if(points.length&&points[0]!==start&&points[0]!==dest)pin(points[0],mapStage(points[0]),points[0]===changdong?'#ffc660':'#40efbd')
  if(points.includes(changdong)&&start!==changdong&&points[0]!==changdong)pin(changdong,mapStage(changdong,true),'#ffc660')
  for(const c of new Set(points)){
@@ -156,15 +160,28 @@ function confirmSaved(id){
  $('saved').textContent=n===id?'✓ Zapisano lokalnie w tej przeglądarce':''
  savedTimer=setTimeout(()=>{savedId=null;$('saved').textContent=''},4000)
 }
+const adPermission={origins:['https://allegro.pl/*']}
+let adGranted=false
+async function requestAD(id,model){
+ if(adGranted||!links(id,model).some(([i])=>i===18))return
+ try{adGranted=await chrome.permissions.request(adPermission)}catch{adGranted=false}
+}
+async function manualSync(id){
+ await requestAD(id,list[id])
+ if(list[id])await sync(id,true)
+}
 function show(){
  if(!Object.hasOwn(list,n))n=Object.keys(list)[0]||''
  p=list[n]
  if(p)p.rows.sort(historyOrder)
  $('details').hidden=!p;$('empty').hidden=!!p
- if(!p){points=[];start=dest=null;fit();return}
+ if(!p){$('customs').hidden=true;points=[];start=dest=null;fit();return}
  zone=Intl.DateTimeFormat().resolvedOptions().timeZone
  $('zone').textContent='Czas przeglądarki · '+zone
- const pairs=[...links(n,p),...(p.extraPairs||[])]
+ const base=links(n,p),ad=base.some(([i])=>i===18)
+ const stale=ad&&!p.sourceIds?.includes(18)
+ const pairs=[...base,...(stale?[]:p.extraPairs||[])]
+ $('adNote').textContent=ad&&!adGranted?'Kliknij „Odśwież”, aby zezwolić na odczyt historii z Allegro.':''
  $('pick').replaceChildren(...Object.entries(list).map(([id,a])=>new Option(a.name+' · '+id,id)))
  $('pick').value=n
  $('photo').src=p.photo||'icon.png';$('name').textContent=p.name;$('num').textContent=n
@@ -174,13 +191,23 @@ function show(){
  $('sync').disabled=loading.has(n);$('sync').textContent=loading.has(n)?'Pobieranie…':'↻ Odśwież'
  if(savedId!==n)$('saved').textContent=''
  const {visible,additional}=timeline(p.rows)
- $('report').textContent=loading.has(n)?'Sprawdzam przesyłkę…':p.checked?'Sprawdzono · '+fmt(p.checked):'Oczekiwanie na odczyt'
- if($('shop').checked&&p.shopReport)$('report').textContent+=' · AliExpress: '+p.shopReport
+ $('report').classList.toggle('checking',loading.has(n))
+ $('report').textContent=loading.has(n)?'Aktualizuję status przesyłki…':p.checked?'Sprawdzono · '+fmt(p.checked):'Oczekiwanie na odczyt'
+ if(stale&&!loading.has(n))$('report').textContent='Allegro Delivery · oczekiwanie na odczyt'
+ if(ad&&!loading.has(n)&&!stale){
+  const j=base.findIndex(([i])=>i===18)
+  if(!p.count?.[j]&&p.checked){
+   const saved=p.rows.some(row=>row.i===18)
+   if(adGranted)$('adNote').textContent=p.adPartial?'Odczytano status bez daty. Historia zawiera wcześniejsze zdarzenia.':saved?'Nie odświeżono historii Allegro. Wyświetlam zapisane zdarzenia.':'Allegro Delivery · '+(p.outcomes?.[j]||'brak historii')
+   $('report').textContent='Ostatnia próba · '+fmt(p.checked)+(saved&&p.adSuccess?' · Historia pobrana '+fmt(p.adSuccess):'')
+  }
+ }
+ if(!ad&&!loading.has(n)&&$('shop').checked&&p.shopReport)$('report').textContent+=' · AliExpress: '+p.shopReport
  const sources=$('sources')
  sources.replaceChildren()
  pairs.forEach(([i,id],j)=>{
   const a=document.createElement('a')
-  a.textContent=(i===15?'17TRACK':carriers[i][0])+(id!==n?' · '+id:'')+' ↗ · '+(p.count?.[j]?'zdarzenia: '+p.count[j]:p.outcomes?.[j]||'brak odczytu')
+  a.textContent=(i===15?'17TRACK':carriers[i][0])+(id!==n?' · '+id:'')+' ↗ · '+(stale?'oczekiwanie na odczyt':p.count?.[j]?'zdarzenia: '+p.count[j]:p.outcomes?.[j]||'brak odczytu')
   a.href=i===2?'https://inpost.pl/sledzenie-przesylek?number='+id:address(id,i)
   a.target='_blank'
   sources.append(a)
@@ -196,7 +223,7 @@ function show(){
  for(let r of visible){
  let place=locationOf(r),c=scanCity(r);if(c&&isStage(r))points.push(c)
  let item=document.createElement('div'),b=document.createElement('b')
- b.textContent=fmt(r.t)+' · '+(r.i==='ali'?'AliExpress':carriers[r.i][0])
+ b.textContent=fmt(r.t)+' · '+(r.i==='ali'?'AliExpress'+(r.also!=null?' + '+carriers[r.also][0]:''):carriers[r.i][0])
  item.append(b,label(r)+(place?' · '+place:''));$('events').append(item)
  if(c&&isStage(r))item.onclick=()=>{x=c[2];y=c[3];z=Math.max(100,z);draw()}
  }
@@ -207,11 +234,13 @@ function show(){
  restore()
 }
 window.addEventListener('focus',()=>{if(p&&zone!==Intl.DateTimeFormat().resolvedOptions().timeZone)show()})
-async function load(){let data=await db.get(null);list=data.list||{};$('shop').checked=!!data.shop;n=n||data.selected||'';$('alerts').checked=data.alerts!==false;setIntervalUI(data.interval||60);show()}
+async function load(){let data=await db.get(null);adGranted=await chrome.permissions?.contains?.(adPermission)||false;list=data.list||{};$('shop').checked=!!data.shop;n=n||data.selected||'';$('alerts').checked=data.alerts!==false;setIntervalUI(data.interval||60);show()}
 $('pick').onchange=e=>{n=e.target.value;db.set({selected:n});show()}
-async function sync(id){
+const finishedChecks=new Map()
+async function sync(id,manual=false,onOpen=false){
+ if(loading.has(id))return
  loading.add(id);show()
- try{await chrome.runtime.sendMessage({n:id})}finally{loading.delete(id);await load()}
+ try{await chrome.runtime.sendMessage({n:id,manual,onOpen})}finally{finishedChecks.set(id,Date.now());loading.delete(id);await load()}
 }
 let draft,revision=0
 function preview(value,msg){
@@ -322,7 +351,7 @@ function openForm(mode){
  $('second').value=mode?p.second||'':''
  suggest();$('form').showModal();$('form').scrollTop=0
 }
-$('add').onclick=()=>openForm(0);$('edit').onclick=()=>openForm(1);$('sync').onclick=()=>sync(n)
+$('add').onclick=()=>openForm(0);$('edit').onclick=()=>openForm(1);$('sync').onclick=()=>manualSync(n)
 $('origin').oninput=$('dest').oninput=e=>{let key=norm(e.target.value);$('towns').replaceChildren(...cities.filter(c=>(!$('countryFilter').value||c[1]===$('countryFilter').value)&&(norm(cityTitle(c)).startsWith(key)||norm(c[0]).startsWith(key))).slice(0,12).map(c=>new Option('',c[0]+', '+c[1])))}
 document.querySelector('form').onsubmit=async e=>{
  e.preventDefault();let id=$('number').value.toUpperCase()
@@ -335,6 +364,7 @@ document.querySelector('form').onsubmit=async e=>{
  const changed=old&&JSON.stringify(links(id,old))!==JSON.stringify(links(id,model))
  const keep=old?.rows.filter(r=>r.i==='ali'||links(id,model).some(([i,num])=>i===r.i&&links(id,old).some(([j,num2])=>j===i&&num===num2)))||[]
  if(changed&&keep.length<old.rows.length&&!confirm('Usunąć skany odłączonego źródła? Pozostała historia zostanie zachowana.'))return
+ await requestAD(id,model)
  list[id]={rows:[],...(changed?{rows:keep,extraPairs:[],shopReport:'',alias:'',checked:0}:old),...model,origin:$('origin').value.trim(),name:$('title').value.trim()||id,dest:$('dest').value.trim(),photo};n=id
  try{await db.set({list,selected:n})}catch{await load();alert('Nie udało się zapisać paczki. Sprawdź wolne miejsce w profilu przeglądarki.');return}
  $('form').close();confirmSaved(id);sync(id)
@@ -345,7 +375,7 @@ function setIntervalUI(minutes){
  $('interval').value=String(minutes)
  const enabled=$('alerts').checked
  $('frequency').hidden=!enabled
- $('intervalHelp').textContent=enabled?'Po doręczeniu paczki automatycznie kończymy jej sprawdzanie. Przeglądarka musi działać. Podczas sprawdzania mogą otwierać się karty w tle.':'Automatyczne sprawdzanie i powiadomienia są wyłączone. Status możesz sprawdzić przyciskiem „Odśwież”.'
+ $('intervalHelp').textContent=enabled?'Wybraną przesyłkę sprawdzamy też po otwarciu i powrocie do karty. Po doręczeniu kończymy sprawdzanie. Przeglądarka musi działać. Podczas sprawdzania mogą otwierać się karty w tle.':'Automatyczne sprawdzanie i powiadomienia są wyłączone. Status możesz sprawdzić przyciskiem „Odśwież”.'
 }
 $('alerts').onchange=$('interval').onchange=()=>{
  const interval=Number($('interval').value)
@@ -364,10 +394,36 @@ chrome.storage.onChanged.addListener(async(changes,area)=>{
  await load()
  if(id)$('pick').closest('aside')?.scrollTo(0,0)
 })
+let dashboardReady=false
+async function checkOnOpen(){
+ if(!dashboardReady||document.hidden||!$('alerts').checked||$('form').open||$('prefs').open)return
+ const id=n,item=list[id]
+ if(!item||loading.has(id)||delivered(item)||Date.now()-(finishedChecks.get(id)??-Infinity)<10000)return
+ if(!adGranted&&links(id,item).some(([i])=>i===18))return
+ await sync(id,false,true)
+}
+function resumeDashboard(){
+ checkOnOpen().catch(console.error)
+}
+document.addEventListener('visibilitychange',resumeDashboard)
+window.addEventListener('pageshow',e=>{if(e.persisted)resumeDashboard()})
+chrome.runtime.onMessage?.addListener(message=>{
+ if(message?.type==='dashboard-open')resumeDashboard()
+})
 async function init(){
  await load()
+ dashboardReady=true
+ const initial=n
+ await checkOnOpen()
+ if(!$('alerts').checked)return
  // One check for existing single-source records after upgrading.
- const ids=Object.keys(list).filter(id=>!delivered(list[id])&&autoCN(id,list[id])&&!list[id].cnAttempt)
+ if(adGranted&&$('alerts').checked){
+  for(const id of Object.keys(list)){
+   const item=list[id]
+   if(id!==initial&&item&&!item.ad216&&!delivered(item)&&links(id,item).some(([i])=>i===18))await sync(id)
+  }
+ }
+ const ids=Object.keys(list).filter(id=>id!==initial&&!delivered(list[id])&&autoCN(id,list[id])&&!list[id].cnAttempt)
  if(ids.includes(n))ids.unshift(...ids.splice(ids.indexOf(n),1))
  for(const id of ids)if(list[id]&&!delivered(list[id])&&!list[id].cnAttempt)await sync(id)
 }
@@ -380,8 +436,9 @@ carriers.forEach(([name],i)=>{for(const key of ['route','other'])$(key).add(new 
 function suggest(){
  const val=$('number').value.toUpperCase(),id=$('route').value==='auto'?detect(val):+$('route').value
  $('second').hidden=!$('other').value
- $('only').hidden=!!$('countryFilter').value||!!$('other').value||[0,12,13,14].includes(id)
- const names=links(val,{countryFilter:$('countryFilter').value,localOnly:$('localOnly').checked,route:$('route').value,other:$('other').value,second:$('second').value}).map(([i])=>carriers[i][0]+(i>2&&i!==15?' przez 17TRACK':''))
+ $('only').hidden=!!$('countryFilter').value||!!$('other').value||[0,12,13,14,18].includes(id)
+ const names=links(val,{countryFilter:$('countryFilter').value,localOnly:$('localOnly').checked,route:$('route').value,other:$('other').value,second:$('second').value}).map(([i])=>carriers[i][0]+(i>2&&i!==15&&i!==18?' przez 17TRACK':''))
+ if(names.includes('Allegro Delivery')&&!adGranted)names.push('Po zapisaniu przeglądarka poprosi o dostęp do allegro.pl.')
  $('guess').textContent=($('route').value==='auto'?'Sugestia · sprawdź przed zapisem. ':'')+names.join(' + ')
 }
 const countries=new Intl.DisplayNames(['pl'],{type:'region'})
@@ -419,12 +476,33 @@ $('near').onclick=()=>locate(true)
 
 function showVehicle(xy,boxes){
  const icon=$('vehicle'),note=$('estimate')
+ $('arrival').hidden=true
+ $('customs').hidden=true
  icon.hidden=true
  note.textContent=''
  cv.title=''
  const row=currentStage(p),origin=points[0]||start
- if(!row||!origin||!dest)return
+ if(!row||destinationParcel(p))return
  const status=label(row)
+ if(['Dotarcie do urzędu celnego','Rozpoczęto odprawę importową','Odprawa importowa zakończona','Rozpoczęto odprawę eksportową','Odprawa eksportowa zakończona'].includes(status)){
+  const card=$('customs')
+  card.querySelector('b').textContent=status
+  const badge=card.querySelector('canvas').getContext('2d')
+  badge.setTransform(2,0,0,2,0,0)
+  badge.clearRect(0,0,42,42)
+  drawParcelBadge(badge,21,21)
+  card.hidden=false
+  return
+ }
+ if(status===airportArrival){
+  showArrival(row,origin,xy,boxes)
+  return
+ }
+ if((status===linehaulArrival||status===linehaulDeparture)&&!scanCity(row)){
+  note.textContent=status+' · Brak lokalizacji skanu'
+  return
+ }
+ if(!origin||!dest)return
  const flight=status==='Opuszczenie kraju nadania'
  const waiting=status==='Oczekiwanie na lot'
  const van=transportIcon(row)==='van.png'
@@ -468,4 +546,51 @@ $('shop').onchange=async()=>{
   if(enabled)for(const id of Object.keys(list))if(input.checked&&list[id]&&!delivered(list[id])&&links(id,list[id]).some(([i])=>i===0))await sync(id)
  }catch{input.checked=!!(await db.get('shop')).shop;$('shopHelp').textContent='Nie udało się zmienić dostępu do AliExpress.'}
  finally{input.disabled=false}
+}
+
+function showArrival(row,origin,xy,boxes){
+ const card=$('arrival'),city=scanCity(row)
+ card.hidden=false
+ const W=card.offsetWidth,H=card.offsetHeight
+ const clamp=(v,max)=>Math.max(6,Math.min(v,max-6))
+ const avoid=[...boxes,[w-68,0,68,252],[0,h-106,280,106]]
+ const fits=(x,y)=>x>=6&&y>=6&&x+W<=w-6&&y+H<=h-6&&!avoid.some(([a,b,c,d=56])=>x+W+8>a&&x<a+c+8&&y+H+8>b&&y<b+d+8)
+ const put=(x,y)=>Object.assign(card.style,{left:Math.round(x)+'px',top:Math.round(y)+'px'})
+ if(origin&&dest){
+  const [a,b]=xy(origin),[u,v]=xy(dest)
+  const bend=Math.min(h*.22,Math.abs(a-u)*.3)
+  for(const t of city?[0]:[.78,.71,.64,.57,.5]){
+   const [cx,cy]=city?xy(city):[a+(u-a)*t,b+(v-b)*t-2*bend*t*(1-t)]
+   if(cx<0||cx>w||cy<0||cy>h)continue
+   const x=clamp(cx-W/2,w-W)
+   for(const y of [cy-H-10,cy+10,cy-H-80,cy+80])if(fits(x,y))return put(x,y)
+  }
+ }
+ for(const y of [14,h-H-48,h*.32,h*.55])for(const x of [(w-W)/2,12,w-W-80])if(fits(x,y))return put(x,y)
+ put(clamp((w-W)/2,w-W),clamp(h-H-28,h-H))
+}
+
+function drawParcelBadge(ctx,x,y){
+ if(typeof parcelArt!=='undefined'&&parcelArt.complete&&parcelArt.naturalWidth){
+  ctx.drawImage(parcelArt,x-21,y-21,42,42)
+  return
+ }
+ ctx.save()
+ ctx.translate(x,y)
+ function face(color,...pts){
+  ctx.fillStyle=color
+  ctx.beginPath()
+  ctx.moveTo(...pts[0])
+  for(const pt of pts.slice(1))ctx.lineTo(...pt)
+  ctx.closePath()
+  ctx.fill()
+ }
+ face('#ffbf66',[-17,-9],[0,-1],[0,18],[-17,9])
+ face('#ce7533',[0,-1],[17,-9],[17,9],[0,18])
+ face('#ffe1a0',[-17,-9],[0,-17],[17,-9],[0,-1])
+ face('#eda043',[-11,-12],[-6,-14],[11,-6],[6,-4])
+ face('#ffcf7e',[6,-4],[11,-6],[11,1],[6,4])
+ face('#fff7e6',[-14,-3],[-5,1],[-5,8],[-14,4])
+ face('#465064',[-12,0],[-7,2],[-7,3],[-12,1])
+ ctx.restore()
 }

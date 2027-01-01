@@ -1,6 +1,7 @@
 const carriers=[
- ['Cainiao',190271],['DPD Polska'],['InPost Polska',100043],['DHL eCommerce PL',100226],['DHL Express',100001],['Poczta Polska / Pocztex',16081],['ORLEN Paczka',100675],['GLS Polska',101598],['UPS',100002],['FedEx',100003],['One by Allegro',100648],['Packeta',100132],['YunExpress',190008],['Yanwen',190012],['4PX',190094],['17TRACK – wykrywanie',0],['FedEx Polska',100261],['GLS Group',101109]]
+ ['Cainiao',190271],['DPD Polska'],['InPost Polska',100043],['DHL eCommerce PL',100226],['DHL Express',100001],['Poczta Polska / Pocztex',16081],['ORLEN Paczka',100675],['GLS Polska',101598],['UPS',100002],['FedEx',100003],['One by Allegro',100648],['Packeta',100132],['YunExpress',190008],['Yanwen',190012],['4PX',190094],['17TRACK – wykrywanie',0],['FedEx Polska',100261],['GLS Group',101109],["Allegro Delivery"]]
 function detect(n){
+ if(/^AD0[A-Z0-9]{14}$/.test(n))return 18
  if(/^(?:CNG|CNA|CNPL|CAINIAO|LP)[A-Z0-9]{7,30}$/.test(n))return 0
  if(/^Y[A-Z]{1,2}\d{9,16}YW$|^[A-Z]{2}\d{9}YP$/.test(n))return 13
  if(/^4PX[A-Z0-9]{6,}$/.test(n))return 14
@@ -9,6 +10,7 @@ function detect(n){
  return 15
 }
 function links(n,p){
+ if(!p.route&&detect(n)===18)return [[18,n]]
  if(!p.route)return [[0,n],[1,n]]
  let id=p.route==='auto'?detect(n):Number(p.route)
  let a=[[id,n]]
@@ -19,9 +21,10 @@ function links(n,p){
 function autoCN(n,p){
  if(!p.route||p.countryFilter||p.localOnly||p.other!=null&&p.other!=='')return false
  const id=p.route==='auto'?detect(n):Number(p.route)
- return id!==0&&![12,13,14].includes(id)
+ return id!==0&&![12,13,14,18].includes(id)
 }
 function address(n,i){
+ if(i===18)return "https://allegro.pl/allegrodelivery/sledzenie-paczki?numer="+encodeURIComponent(n)
  if(i===0)return 'https://global.cainiao.com/detail.htm?mailNoList='+n
  if(i===1)return 'https://tracktrace.dpd.com.pl/parcelDetails?typ=1&p1='+n
  return 'https://t.17track.net/pl#nums='+n+(carriers[i][1]?'&fc='+carriers[i][1]:'')
@@ -50,6 +53,23 @@ function parseIn(data,n){
 }
 
 const dict={'Leaving from departure country/region':'Oczekiwanie na lot','Export customs clearance complete':'Odprawa eksportowa zakończona','Export customs clearance started':'Rozpoczęto odprawę eksportową','Arrived at departure transport hub':'Dotarcie do terminala transportowego','Departed from sorting center':'Wyjazd z sortowni','Processing at sorting center':'Przetworzenie w sortowni','Received by logistics company':'Przekazano przewoźnikowi','Carrier update':'Aktualizacja przewoźnika','Departed from departure country/region':'Opuszczenie kraju nadania','Arrived at destination country/region':'Dotarła do kraju docelowego'}
+const linehaulArrival='Dotarcie do terminala przeładunkowego'
+const linehaulDeparture='Wyjazd z terminala przeładunkowego'
+const translations=new Map(Object.entries(dict).map(([k,v])=>[k.toLowerCase(),v]))
+function transitLabel(text){
+ const key=text.toLowerCase().replace(/\s+/g,' ').replace(/[.!]+$/,'').trim()
+ if(/^(?:(?:package|parcel) )?(?:has )?arrived at (?:the )?local airport$/.test(key))return airportArrival
+ if(/^on the way to (?:the )?destination country$/.test(key))return 'W drodze do kraju docelowego'
+ const linehaul=key.match(/^(arrived at|received at|departed from|leaving|left) (?:the )?line[ -]?haul (?:office|hub|center|centre|facility)$/)
+ if(linehaul)return /^(arrived|received)/.test(key)?linehaulArrival:linehaulDeparture
+ if(/^(?:(?:parcel|package|shipment) (?:has )?)?arrived at (?:the )?customs(?: office| facility)?$/.test(key))return 'Dotarcie do urzędu celnego'
+ if(/^import customs clearance (?:started|in progress)$/.test(key))return 'Rozpoczęto odprawę importową'
+ if(/^import customs clearance (?:complete|completed|successful)$/.test(key))return 'Odprawa importowa zakończona'
+ if(/^arrived at (?:the )?(?:local )?delivery (?:office|center|centre)$/.test(key))return 'Dotarcie do oddziału doręczającego'
+ if(/^arrived at (?:the )?(?:local )?sorting cent(?:er|re)$/.test(key))return 'Dotarcie do sortowni'
+ if(/^(?:received by|handed over to) (?:the )?local (?:carrier|delivery company)$/.test(key))return 'Przekazano lokalnemu przewoźnikowi'
+ return translations.get(key)
+}
 const label=r=>{let s=r.s.replace(/^\[.*?\]\s*/,'').trim();if(finalDelivery(s))return 'Doręczono'
  if(registration(r))return "DPD zarejestrowało dane przesyłki"
  if(preAdvice(r))return "Zarejestrowano dane przesyłki" 
@@ -57,7 +77,7 @@ const label=r=>{let s=r.s.replace(/^\[.*?\]\s*/,'').trim();if(finalDelivery(s))r
  if(/^Out for delivery(?:$|[ .,:–-])/i.test(s))return 'Wydano do doręczenia'
  if(/^Departed from (?:local )?sorting cent(?:er|re)(?:$|[ .,:–-])/i.test(s))return 'Wyjazd z sortowni'
  if(/^Departed from (?:local )?distribution cent(?:er|re)(?:$|[ .,:–-])/i.test(s))return 'Wyjazd z centrum dystrybucyjnego'
- return dict[s]||s}
+ return transitLabel(s)||s}
 
 const isStage=r=>label(r)!=='Aktualizacja przewoźnika'
 
@@ -65,7 +85,7 @@ function transportIcon(row){
  const status=label(row)
  const flight=status==='Opuszczenie kraju nadania'
  const waiting=status==='Oczekiwanie na lot'
- const van=/^(Wyjazd z sortowni|Wyjazd z centrum dystrybucyjnego|Wydan[aoey] do doręczenia|Przekazan[aoey] do doręczenia|W doręczeniu|W drodze do doręczenia|Przesyłka (?:wydana|przekazana) do doręczenia)(?:$|[ .,:–-])/i.test(status)
+ const van=/^(Przesyłka została odebrana przez kuriera|Wyjazd z sortowni|Wyjazd z centrum dystrybucyjnego|Wydan[aoey] do doręczenia|Przekazan[aoey] do doręczenia|W doręczeniu|W drodze do doręczenia|Przesyłka (?:wydana|przekazana) do doręczenia)(?:$|[ .,:–-])/i.test(status)
  return flight||waiting?'jet.png':van?'van.png':'icon.png'
 }
 
@@ -86,12 +106,13 @@ function preAdvice(r){
 }
 function currentStage(p){
  const rows=p?.rows||[]
- return rows.find(r=>isStage(r)&&!preAdvice(r)&&r.i!=='ali')||
+ return rows.find(r=>isStage(r)&&!preAdvice(r)&&!(r.i==='ali'&&r.s==='Sprzedawca zgłosił wysyłkę'))||
  rows.find(r=>r.i==='ali')||rows.find(isStage)
 }
 function summary(p){
  const row=currentStage(p)
- if(!row)return 'Oczekiwanie na dane'
+ if(p.adStatus&&p.adPartial&&row?.i===18&&!delivered(p))return p.adStatus
+ if(!row)return p.adStatus||'Oczekiwanie na dane'
  if(preAdvice(row)&&p.rows.some(registration))return 'DPD ma dane przesyłki · oczekiwanie na pierwszy skan'
  return label(row)
 }
@@ -100,7 +121,7 @@ function summary(p){
 function historyOrder(a,b){
  const minute=Math.floor(b.t/60000)-Math.floor(a.t/60000)
  if(minute)return minute
- const rank=r=>preAdvice(r)?0:r.i==='ali'||label(r)==='Sprzedawca zgłosił wysyłkę'?1:2
+ const rank=r=>preAdvice(r)?0:label(r)==='Sprzedawca zgłosił wysyłkę'?1:2
  return rank(b)-rank(a)||b.t-a.t
 }
 
@@ -122,4 +143,28 @@ function timeline(rows){
  const first=(direct.length?direct:registrations).at(-1)
  const visible=sorted.filter(r=>!preAdvice(r)||r===first)
  return {visible,additional:registrations.filter(r=>r!==first)}
+}
+
+const airportArrival='Paczka dotarła na lokalne lotnisko'
+function mergeShopScans(rows){
+ const unique=[...new Map(rows.map(r=>[[r.i,r.t,r.s].join('|'),r])).values()]
+ const minute=r=>Math.floor(r.t/60000)
+ const drop=new Set()
+ for(const shop of unique.filter(r=>r.i==='ali')){
+  for(const carrier of unique){
+   if(carrier.i==='ali'||minute(carrier)!==minute(shop))continue
+   if(shop.s===airportArrival&&label(carrier)===linehaulArrival){
+    drop.add(carrier)
+    shop.also=carrier.i
+    const location=carrier.place||carrier.s.match(/^\[([^\]]+)\]/)?.[1]
+    if(location)shop.place=location
+   }else if(label(carrier)===shop.s)drop.add(shop)
+  }
+ }
+ return unique.filter(r=>!drop.has(r)).sort(historyOrder)
+}
+
+function destinationParcel(p){
+ if(delivered(p))return 'Doręczono'
+ return /^(?:(?:przesyłka|paczka) )?(?:(?:jest )?gotow[ay] do odbioru|oczekuje na odbiór|czeka na odbiór|do odbioru|ready for pick-?up)(?:$|[ .,!])/i.test(summary(p).trim())?'Oczekuje na odbiór':''
 }

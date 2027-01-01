@@ -19,3 +19,11 @@ test('Kliknięcie otwiera właściwą przesyłkę bez duplikatów i przywraca ok
  click('parcel:deleted');await wait()
  assert.equal(data.selected,'B');assert.equal(tabs.length,1);assert.ok(windows.every(w=>w.focused&&w.id===5))
 })
+test('Powiadomienie o terminalu jest po polsku',async()=>{
+ const noop={addListener(){}}
+ let message
+ const ctx=vm.createContext({importScripts(){},chrome:{storage:{local:{},onChanged:noop},runtime:{getURL:()=>'',onMessage:noop,onStartup:noop},action:{onClicked:noop},notifications:{onClicked:noop,create:async(k,o)=>message=o.message},alarms:{onAlarm:noop}}})
+ for(const f of ['carriers','worker'])vm.runInContext(fs.readFileSync(__dirname+'/../extension/'+f+'.js','utf8'),ctx)
+ await ctx.notifyParcel('TEST01',{name:'Okulary'},{i:0,s:'Arrived at linehaul office'})
+ assert.equal(message,'Dotarcie do terminala przeładunkowego')
+})

@@ -37,3 +37,10 @@ test('Dwie rejestracje DPD i angielski wpis 17TRACK nie wypierają zgłoszenia s
  assert.equal(rows.length,4)
  assert.equal(api.summary({rows:[rows[1]]}),'Zarejestrowano dane przesyłki')
 })
+test('Cainiao – terminal i odprawa importowa bez fikcyjnej lokalizacji',()=>{
+ for(const s of ['Arrived at linehaul office','[City] ARRIVED AT THE LINE-HAUL OFFICE.','Arrived at line haul hub']){
+  const r={i:0,s,t:2}
+  assert.equal(api.summary({rows:[r]}),'Dotarcie do terminala przeładunkowego')
+  assert.equal(api.delivered({rows:[r]}),false)
+ }
+})

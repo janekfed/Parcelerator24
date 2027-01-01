@@ -1,19 +1,41 @@
-// Runs in the active tab only. Return no address, order details or page text.
+// Runs in the selected tracking tab. Return no address, order details or page text.
 function sellerEvent(){
  if(location.protocol!=='https:'||!/(^|\.)aliexpress\.com$/i.test(location.hostname))return
  const text=document.body.innerText.replace(/\s+/g,' ')
  const ids=[...text.matchAll(/(?:Numer do śledzenia|Numer śledzenia|Tracking (?:number|no\.?))\s*[:：]?\s*([A-Z0-9]{6,35})\b/gi)]
  if(ids.length!==1)return
- const matches=[...text.matchAll(/(?:Sprzedawca wysłał przesyłkę|The seller (?:has )?shipped (?:your |the )?(?:package|order)|Seller shipped your order)\.?\s*(?:\p{L}{2,10}\.?\s*[|,]\s*)?(\p{L}{3,4})\.?\s+(\d{1,2})(?:,?\s+(\d{4}))?\s+(\d\d?):(\d\d)/giu)]
- if(matches.length!==1)return
- const [,mon,day,year,h,m]=matches[0]
+ const events=[]
+ const stages=[
+  [/sprzedawca wysłał przesyłkę|(?:the )?seller (?:has )?shipped (?:your |the )?(?:package|order)/iu,'Sprzedawca zgłosił wysyłkę'],
+  [/(?:paczka dotarła na lokalne lotnisko|przesyłka dotarła na lokalne lotnisko|(?:package |parcel )?(?:has )?arrived at (?:the )?local airport)/iu,'Paczka dotarła na lokalne lotnisko'],
+  [/paczka opuściła kraj(?:\/region)? nadania|departed from departure country\/region/iu,'Opuszczenie kraju nadania'],
+  [/oczekiwanie na lot|awaiting flight/iu,'Oczekiwanie na lot'],
+  [/zakończono eksportową odprawę celną|export customs clearance complete/iu,'Odprawa eksportowa zakończona'],
+  [/rozpoczęto eksportową odprawę celną|export customs clearance started/iu,'Rozpoczęto odprawę eksportową'],
+  [/zakończono importową odprawę celną|import customs clearance complete/iu,'Odprawa importowa zakończona'],
+  [/rozpoczęto importową odprawę celną|import customs clearance started/iu,'Rozpoczęto odprawę importową'],
+  [/w drodze do kraju docelowego|on the way to (?:the )?destination country/iu,'W drodze do kraju docelowego']
+ ]
+ const datePattern=/\.?\s*(?:\p{L}{2,12}\.?\s*[|,]\s*)?(\p{L}{3,4})\.?\s+(\d{1,2})(?:,?\s+(\d{4}))?\s+(\d\d?):(\d\d)\b/u
  const months='jan feb mar apr may jun jul aug sep oct nov dec sty lut mar kwi maj cze lip sie wrz paź lis gru'.split(' ')
- const month=months.indexOf(mon.toLowerCase().slice(0,3))%12
- if(month<0||+h>23||+m>59)return
- const now=new Date(),date=new Date(year?+year:now.getFullYear(),month,+day,+h,+m)
- if(!year&&date-now>86400000)date.setFullYear(date.getFullYear()-1)
- if(date.getMonth()!==month||date-now>86400000)return
- return {n:ids[0][1].toUpperCase(),t:+date}
+ const now=new Date()
+ for(const [pattern,s] of stages){
+  const re=new RegExp('(?:'+pattern.source+')'+datePattern.source,'giu')
+  for(const [,mon,day,year,h,m] of text.matchAll(re)){
+   const month=months.indexOf(mon.toLowerCase().slice(0,3))%12
+   if(month<0||+h>23||+m>59)continue
+   const date=new Date(year?+year:now.getFullYear(),month,+day,+h,+m)
+   if(!year&&date-now>86400000)date.setFullYear(date.getFullYear()-1)
+   if(date.getMonth()!==month||date-now>86400000)continue
+   events.push({i:'ali',s,t:+date})
+  }
+ }
+ if(!events.length)return
+ events.sort((a,b)=>b.t-a.t)
+ return {n:ids[0][1].toUpperCase(),t:events[0].t,rows:events}
+}
+function sellerRows(event){
+ return event.rows||[{i:'ali',s:'Sprzedawca zgłosił wysyłkę',t:event.t}]
 }
 async function fromSeller(tab){
  if(!/^https:\/\/(?:[\w-]+\.)*aliexpress\.com\//i.test(tab?.url||''))return openTracker()
@@ -25,11 +47,8 @@ async function fromSeller(tab){
   return openTracker()
  }
  const p=list[id]
- if(!p.rows.some(r=>r.i==='ali')){
-  p.rows.push({i:'ali',s:'Sprzedawca zgłosił wysyłkę',t:event.t})
-  p.rows.sort(historyOrder)
-  await db.set({list})
- }
+ p.rows=mergeShopScans([...p.rows,...sellerRows(event)])
+ await db.set({list})
  return openTracker(id)
 }
 
@@ -89,7 +108,7 @@ async function autoSeller(ids){
    cache.events.set(url,r.value)
   }
   const evt=cache.events.get(url)
-  if(evt&&ids.includes(evt.n))return {rows:[{i:'ali',s:'Sprzedawca zgłosił wysyłkę',t:evt.t}],reason:'potwierdzono zgłoszenie wysyłki'}
+  if(evt&&ids.includes(evt.n))return {rows:sellerRows(evt),reason:'odczytano historię'}
  }
  return {reason:'brak dopasowania w ostatnich zamówieniach'}
 }

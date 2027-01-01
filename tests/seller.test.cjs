@@ -39,3 +39,16 @@ test('Kolejność w obrębie minuty niezależna od sekund DPD i kolejności impo
   assert.deepEqual([seller,next].sort(ctx.historyOrder),[next,seller])
  }
 })
+test('AliExpress 14:09 uzupełnia Cainiao, a pasek bez godziny nie staje się skanem',()=>{
+ ctx.document.body.innerText='Paczka dotarła na lokalne lotnisko\nŚr. | Dec. 30 14:09\nW drodze do kraju docelowego\nPaczka opuściła kraj/region nadania.\nWt. | Dec. 29 22:19\nOczekiwanie na lot\nWt. | Dec. 29 16:30\nNumer do śledzenia: '+number
+ const {rows}=ctx.sellerEvent()
+ assert.equal(rows.length,3)
+ const cn={i:0,s:'Arrived at linehaul office',t:rows[0].t+32000}
+ const merged=ctx.mergeShopScans([cn,...rows])
+ assert.equal(merged.length,3)
+ assert.equal(ctx.summary({rows:merged}),'Paczka dotarła na lokalne lotnisko')
+ assert.equal(merged[0].phase,undefined)
+ assert.equal(merged[0].also,0)
+ assert.equal(merged[0].place,undefined)
+ assert.equal(ctx.mergeShopScans([...merged,cn,...rows]).length,3)
+})

@@ -4,11 +4,12 @@
 <select id="pick" aria-label="Paczki"></select>
 <div id="card"><img id="photo" src="icon.png"><div><h2 id="name"></h2><code id="num"></code><small id="alias"></small><p id="status"></p></div></div>
 <div id="info"></div>
+<small id="adNote" role="status"></small>
 <div class="line"><button id="sync">↻ Odśwież</button><button id="edit">Edytuj</button><button id="del" title="Usuń paczkę">Usuń</button></div>
-<small id="saved" role="status"></small><p id="report"></p><details id="sourceBox"><summary>Źródła i szczegóły</summary><div id="sources"></div></details>
+<small id="saved" role="status"></small><p id="report" role="status" aria-live="polite"></p><details id="sourceBox"><summary>Źródła i szczegóły</summary><div id="sources"></div></details>
 <h3>Historia przesyłki</h3><small id="zone"></small><section id="events"></section>
 </div></aside>
-<article><canvas></canvas><div id="vehicle" hidden></div><div id="controls"><button id="plus">+</button><button id="minus">−</button><button id="fit" title="Pokaż całą trasę">⛶</button><button id="locate" title="Moja lokalizacja" aria-label="Moja lokalizacja">⌖</button></div><div id="gps" role="status" hidden></div><div id="legend">┄┄ &nbsp; Trasa orientacyjna<span id="estimate"></span></div><small id="credit">Natural Earth · <a href="https://www.geonames.org/" target="_blank">GeoNames</a> CC BY 4.0</small></article></main>
+<article><canvas></canvas><div id="customs" hidden role="status"><canvas width="84" height="84" aria-hidden="true"></canvas><b></b></div><div id="arrival" hidden role="status"><i aria-hidden="true"></i><div><b>Paczka dotarła na lokalne lotnisko</b></div></div><div id="vehicle" hidden></div><div id="controls"><button id="plus">+</button><button id="minus">−</button><button id="fit" title="Pokaż całą trasę">⛶</button><button id="locate" title="Moja lokalizacja" aria-label="Moja lokalizacja">⌖</button></div><div id="gps" role="status" hidden></div><div id="legend">┄┄ &nbsp; Trasa orientacyjna<span id="estimate"></span></div><small id="credit">Natural Earth · <a href="https://www.geonames.org/" target="_blank">GeoNames</a> CC BY 4.0</small></article></main>
 <dialog id="form"><form><h2>Dane paczki</h2><label>Numer przesyłki<input required pattern="[a-zA-Z0-9]{6,35}" id="number"></label><label>Nazwa<input id="title" maxlength="45" required></label><label>Trasa<select id="countryFilter"><option value="">Międzynarodowa lub nieznana</option></select></label><label>Przewoźnik<select id="route"></select></label><small id="guess"></small><label id="only"><input type="checkbox" id="localOnly"> Pomiń automatyczne sprawdzanie Cainiao</label>
 <label>Drugi przewoźnik (opcjonalnie)<select id="other"></select></label>
 <input id="second" pattern="[a-zA-Z0-9]{6,35}" placeholder="Drugi numer, jeśli jest inny" hidden>

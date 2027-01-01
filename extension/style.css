@@ -38,3 +38,32 @@ button:disabled{opacity:.55}
 #sources a,#sources small{display:block;margin:8px 0;overflow-wrap:anywhere;font-size:13px}
 #report{margin:10px 0 4px}
 @media(max-width:820px){header{height:auto;min-height:64px;flex-wrap:wrap;padding:9px 2%}#shopToggle{order:5;width:100%;justify-content:space-between;padding:6px 10px}main{height:auto}}
+#legend{max-width:calc(100% - 32px);overflow-wrap:anywhere}
+#arrival:not([hidden]){position:absolute;display:flex;align-items:center;gap:8px;background:#081521f5;border:1px solid #309b8e;border-radius:12px;padding:8px 11px;box-shadow:0 6px 18px #0006;pointer-events:none;max-width:calc(100% - 16px)}
+#arrival b{display:block;color:var(--mint);font-size:14px}
+#arrival i{flex:none;position:relative;width:52px;height:47px}
+#arrival i::before,#arrival i::after{content:"";position:absolute}
+#arrival i::before{
+ width:44px;height:44px;left:2px;top:-6px;
+ background:url(vehicles.png) right center/200% 100% no-repeat;
+ transform:rotate(-17deg)
+}
+#arrival i::after{
+ bottom:5px;left:4px;width:43px;height:9px;opacity:.56;
+ background:
+ linear-gradient(#fff,#fff) center 1px/100% 1px no-repeat,
+ repeating-linear-gradient(90deg,#fff 0 5px,transparent 5px 9px) center/100% 1px no-repeat,
+ linear-gradient(#fff,#fff) center bottom 1px/100% 1px no-repeat,
+ linear-gradient(#46505b,#303943);
+ box-shadow:0 1px 3px #000b;border-radius:1px;
+ transform:rotate(-10deg) skewX(-17deg)
+}
+#adNote:not(:empty){display:block;margin-bottom:12px}
+
+#report.checking{display:flex;align-items:center;gap:8px;color:#43ebbd;font-weight:600}
+#report.checking::before{content:"";width:13px;height:13px;flex:none;border:2px solid #43ebbd45;border-top-color:#43ebbd;border-radius:50%;animation:checkSpin .8s linear infinite}
+@keyframes checkSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#report.checking::before{animation:none}}
+
+#customs:not([hidden]){position:absolute;top:18px;left:16px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 96px);padding:6px 14px 6px 8px;background:#071320f5;color:var(--mint);border:1px solid #34716c;border-radius:12px;pointer-events:none;font-size:14px;box-shadow:0 3px 12px #0003}
+#customs canvas{width:42px;height:42px;flex:none}

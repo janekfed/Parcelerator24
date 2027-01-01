@@ -1,4 +1,4 @@
-# Prywatność w Parcelerator24 2.7
+# Prywatność w Parcelerator24 2.25
 
 ## Dane zapisane lokalnie
 
@@ -25,3 +25,7 @@ Kliknięcie ikony rozszerzenia na stronie śledzenia AliExpress pozwala równie�
 - Opcjonalne uprawnienie `clipboardRead` umożliwia działanie przycisku „Wklej zdjęcie”. Ctrl+V i wybór pliku nie wymagają tej zgody. Odczyt zdjęcia ze schowka następuje po poleceniu wklejenia. Miniatura zostaje w profilu.
 
 Projekt nie używa własnego serwera ani telemetrii.
+
+## Allegro Delivery
+
+Po przyznaniu opcjonalnego dostępu do allegro.pl rozszerzenie wysyła numer przesyłki do strony śledzenia Allegro i odczytuje widoczną historię. Może otworzyć kartę lub okno pomocnicze i rozpoznać otwartą stronę zapisanej przesyłki. Adres z numerem może pozostać w historii przeglądarki.

@@ -1,8 +1,26 @@
-Parcelerator24™ 2.7 • Edge / Chrome na komputerze
+Parcelerator24™ 2.25 • Edge / Chrome na komputerze
+2.25 – Nowa ikona paczki 3D podczas odprawy, oczekiwania na odbiór i po doręczeniu.
+2.24 – Polskie nazwy zdarzeń celnych i ikona paczki na mapie podczas odprawy. Bez przypisywania zdarzenia do niepotwierdzonej miejscowości.
+2.23 – Po otwarciu widoku lub powrocie do karty automatycznie sprawdzamy wybraną niedoręczoną przesyłkę, jeśli włączono automatyczne sprawdzanie. Po odświeżeniu obowiązuje 10 sekund przerwy. Przycisk Odśwież działa bez przerwy między próbami.
+2.22 – Ikona paczki przy mieście docelowym, gdy przesyłka czeka na odbiór lub została doręczona. Znacznik miasta nie wskazuje dokładnego adresu.
+2.21 – Ręczne odświeżanie Allegro Delivery otwiera aktywną kartę obok mapy i zamyka ją po odczycie. Harmonogram nie przełącza aktywnej karty.
+2.20 – Odczyt historii po otwarciu strony śledzenia zapisanej przesyłki Allegro. Obsługa oczekiwania na odbiór i statusu bez daty.
+2.19 – Jedna ponowna próba w tym samym oknie Allegro przy braku odpowiedzi. Osobne oznaczenie nieudanej próby i ostatniego pobrania historii.
+2.18 – Allegro Delivery od razu otwiera okno pomocnicze, jeśli historia nie jest już widoczna. Pominięto próbę w nieaktywnej karcie.
+2.17 – Okno pomocnicze Allegro zamyka się po odczycie lub upływie czasu również wtedy, gdy przeglądarka je uaktywni.
+2.16 – Allegro Delivery korzysta z otwartej strony tej przesyłki lub z karty w tle. Jeśli karta nie pokaże wyniku, rozszerzenie może na chwilę otworzyć osobne okno bez przełączania na nie.
+2.15 – Odczyt okna historii Allegro Delivery, ponowna próba przy pustej stronie i dokładniejsze komunikaty.
+2.14 – Automatyczny odczyt Allegro Delivery po zapisaniu numeru. W razie braku historii pokazujemy dostępny status bez sztucznej godziny.
+2.13 – Allegro Delivery. Dla 17-znakowego numeru AD0 w trybie automatycznym po kliknięciu „Zapisz” lub „Odśwież” zaakceptuj dostęp do allegro.pl. Rozszerzenie otwiera stronę śledzenia z numerem w tle, rozwija historię i odczytuje zdarzenia. Adres może pozostać w historii przeglądarki. Ręcznie można wybrać Allegro Delivery także przy innym formacie numeru.
+2.12 – Węższy, przyciemniony pas startowy pod samolotem.
+2.11 – Na mapie przy przylocie widać samolot nad pasem startowym i pojedynczy komunikat o dotarciu na lotnisko.
+2.10 – Przylot ma osobny symbol na mapie. Położenie symbolu na łuku jest umowne. Nie przypisujemy lotniska do miasta bez danych od przewoźnika. Ukryto niezależny od skanu opis paska postępu.
+2.9 – Włączony odczyt AliExpress sprawdza również późniejsze etapy przed doręczeniem. Opis lotniska doprecyzowuje skan terminala z tej samej minuty. Etap bez godziny nie otrzymuje sztucznej daty. Lokalizacja wymaga osobnego potwierdzenia.
+2.8 – Polskie nazwy etapów transportu i odprawy importowej. Przy skanie terminala bez lokalizacji mapa zachowuje ostatnią znaną miejscowość.
 2.7 – Przełącznik AliExpress jest w nagłówku. W sekcji „Źródła i szczegóły” znajdziesz wyniki poszczególnych odczytów i dodatkowe rejestracje. Historia grupuje rejestracje tej samej paczki.
 2.6 – Automatyczne źródła i diagnostyka
 • Dla tras międzynarodowych w trybie automatycznym, gdy brakuje skanów, numer może trafić dodatkowo do 17TRACK. Numer powiązany odczytany z Cainiao jest sprawdzany u rozpoznanego przewoźnika lub w 17TRACK. Ręczny wybór drugiego źródła ma pierwszeństwo.
-• Opcjonalnie włącz „Sprawdzaj wysyłkę w AliExpress” w nagłówku i zaakceptuj dostęp do domeny sklepu. W profilu z aktywnym logowaniem aplikacja otwiera w tle listę zamówień i do 8 ostatnich rozpoznanych stron śledzenia, gdy brakuje skanów dla paczki z Cainiao. Adresy z identyfikatorami zamówień mogą pozostać w historii przeglądarki. Rozszerzenie dopasowuje widoczne numery lokalnie. Nie kopiuje ciasteczek ani hasła. Wyłączenie opcji cofa opcjonalny dostęp. Kliknięcie ikony na stronie śledzenia nadal pozwala na ręczny odczyt.
+• Opcjonalnie włącz „Sprawdzaj wysyłkę w AliExpress” w nagłówku i zaakceptuj dostęp do domeny sklepu. W profilu z aktywnym logowaniem aplikacja otwiera w tle listę zamówień i do 8 ostatnich rozpoznanych stron śledzenia dla monitorowanych przesyłek z Cainiao. Adresy z identyfikatorami zamówień mogą pozostać w historii przeglądarki. Rozszerzenie dopasowuje widoczne numery lokalnie. Nie kopiuje ciasteczek ani hasła. Wyłączenie opcji cofa opcjonalny dostęp. Kliknięcie ikony na stronie śledzenia nadal pozwala na ręczny odczyt.
 • Obsługa eksperymentalna. Dostęp zależy od układu strony, języka, sesji i dostępności danych. Tryb lokalny oraz wyłączenie drugiego źródła ograniczają automatyczne wyszukiwanie. Kolejne próby odbywają się zgodnie z ustawionym harmonogramem, jeżeli jest włączony.
 
 2.5 – W obrębie jednej minuty skany transportowe widnieją nad zgłoszeniem wysyłki, a rejestracja danych DPD poniżej. Czasy źródłowe pozostają bez zmian.

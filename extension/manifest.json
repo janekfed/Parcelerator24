@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Parcelerator24™",
-  "version": "2.7",
+  "version": "2.25",
   "optional_permissions": ["clipboardRead"],
-  "optional_host_permissions": ["https://*.aliexpress.com/*"],
+  "optional_host_permissions": ["https://allegro.pl/*", "https://*.aliexpress.com/*"],
   "description": "Mapa przesy\u0142ek i historia podr\u00f3\u017cy",
   "permissions": [
     "storage",
